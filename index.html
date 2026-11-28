@@ -1,0 +1,1324 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1f24">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Capy Onsen">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;background:#0b1f24}img{max-width:100%}[hidden]{display:none!important}
+#pwa-hint{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:99999;padding:12px 14px;border-radius:14px;background:#143138;color:#f6f0df;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.4);display:flex;gap:10px;align-items:center}
+#pwa-hint span{flex:1}#pwa-hint button{border:0;border-radius:10px;padding:9px 14px;font:700 14px system-ui,sans-serif;background:#ff9d1e;color:#0b1f24}#pwa-hint button.x{background:transparent;color:#93b5b4;padding:9px 6px}</style></head><body>
+<title>Capy Onsen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Unbounded:wght@600;800&display=swap">
+<style>
+/* Макет: одна колонка-телефон: шапка, прокручиваемый экран, нижнее меню. Тап-зона — деревянная купель. */
+:root{
+  color-scheme:dark;
+  --bg:#0b1f24; --panel:#143138; --panel2:#1c424a; --line:#2a5760;
+  --ink:#f6f0df; --mute:#93b5b4; --orange:#ff9d1e; --orange2:#c96a05;
+  --water:#45cfc0; --water2:#17877f; --wood:#c78a52; --wood2:#82522c; --bad:#ff7461;
+  --font:'Nunito',system-ui,sans-serif; --display:'Unbounded','Nunito',system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-weight:700;font-size:14px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+button:disabled{cursor:default}
+#app{max-width:440px;height:100%;margin:0 auto;display:flex;flex-direction:column;min-height:0;position:relative}
+header{padding-block:10px 8px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:8px;min-width:0}
+.grow{flex:1;min-width:0}
+.who{display:flex;align-items:center;gap:8px;text-align:left;min-width:0}
+.ava{width:36px;height:36px;border-radius:12px;background:var(--wood);display:grid;place-items:center;flex:none}
+.ava svg{width:30px;height:30px}
+.who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.small{font-size:12px;color:var(--mute);font-weight:700}
+.iconbtn{background:var(--panel);border-radius:12px;height:36px;padding:0 12px;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--panel);border-radius:12px;padding:6px 4px;text-align:center;min-width:0}
+.stat span{display:block;font-size:11px;color:var(--mute)}
+.stat b{display:flex;justify-content:center;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.coin{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+main{flex:1;min-height:0;overflow-y:auto;padding-bottom:12px;scrollbar-width:none}
+main::-webkit-scrollbar{display:none}
+.balance{display:flex;justify-content:center;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:clamp(26px,9vw,36px);font-variant-numeric:tabular-nums;padding:4px 0}
+.balance.mini{font-size:24px}
+.home{display:flex;flex-direction:column;gap:8px;min-height:100%}
+.dailies{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.daily{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 4px;position:relative;line-height:1.2;min-width:0}
+.daily i{display:block;font-style:normal;font-size:22px}
+.daily small{display:block;color:var(--mute);font-variant-numeric:tabular-nums}
+.daily.hot::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.daily.on{border-color:var(--orange);background:var(--panel2)}
+.league{display:block;width:100%;text-align:left}
+.league .row{justify-content:space-between}
+.bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--water),var(--orange));width:0}
+.stage{flex:1;display:grid;place-items:center;min-height:250px}
+#pool{width:min(100%,340px,46vh);min-width:240px;aspect-ratio:1;border-radius:50%;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .08s}
+#pool svg{filter:drop-shadow(0 14px 14px #0008);width:100%;height:100%;display:block;pointer-events:none;overflow:visible}
+#pool.press{transform:scale(.965)}
+#pool.shake{animation:shake .35s}
+@keyframes shake{25%{translate:-8px 0}75%{translate:8px 0}}
+.steam{animation:steam 5s ease-in-out infinite;opacity:.6}
+.steam:nth-of-type(2){animation-delay:-1.4s}.steam:nth-of-type(3){animation-delay:-2.7s}
+@keyframes steam{50%{transform:translateY(-18px);opacity:.2}}
+.float{position:fixed;pointer-events:none;font-family:var(--display);font-weight:800;font-size:28px;color:var(--ink);text-shadow:0 2px 6px #0009;z-index:30;animation:fly .8s ease-out forwards}
+@keyframes fly{to{transform:translateY(-110px);opacity:0}}
+.energy{justify-content:space-between}
+.pill{background:var(--panel);border-radius:99px;padding:9px 14px;font-weight:900}
+.cipherbox{text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.letters{display:flex;gap:6px;justify-content:center}
+.letters b{width:32px;height:38px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font-family:var(--display)}
+.letters b.ok{background:var(--water2);border-color:var(--water)}
+.signal{font-family:var(--display);font-size:22px;min-height:30px;letter-spacing:.2em;color:var(--orange)}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;background:var(--panel);border-radius:18px;padding:5px;margin-bottom:8px}
+nav button{border-radius:13px;padding:6px 0 4px;font-size:10.5px;color:var(--mute);position:relative;min-width:0}
+nav button i{display:block;font-style:normal;font-size:20px;line-height:1.2}
+nav button[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav button.hot::after{content:"";position:absolute;top:5px;right:18%;width:8px;height:8px;border-radius:50%;background:var(--bad)}
+h1{font-family:var(--display);font-size:22px;text-align:center;margin:10px 0 4px;text-wrap:balance}
+h2{font-family:var(--display);font-size:14px;margin:18px 0 8px}
+p{line-height:1.45;margin:6px 0}
+.center{text-align:center}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--panel);border-radius:14px;padding:4px;margin:10px 0;position:sticky;top:0;z-index:5}
+.tabs button{padding:8px 0;border-radius:10px;color:var(--mute);font-size:13px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:var(--panel);border-radius:16px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:8px;min-width:0;position:relative}
+.card .top{display:flex;gap:8px;align-items:flex-start;flex:1}
+.art{width:42px;height:42px;border-radius:13px;background:var(--panel2);display:grid;place-items:center;font-size:23px;flex:none}
+.card .foot>span:first-child{white-space:nowrap}
+.card .name{display:block;font-size:13px;line-height:1.2;overflow-wrap:anywhere}
+.card .foot{display:flex;justify-content:space-between;gap:6px;border-top:1px solid var(--line);padding-top:7px;font-size:12px}
+.card.poor .cost{color:var(--mute)}
+.card.locked .art,.card.locked .name{filter:grayscale(1);opacity:.5}
+.card.combo{outline:2px solid var(--water)}
+.item{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:16px;padding:10px;width:100%;text-align:left;margin-bottom:8px}
+.item.sel{outline:2px solid var(--water)}
+.cta{display:block;width:100%;background:var(--orange);color:#2a1600;border-radius:15px;padding:14px;font-weight:900;font-size:16px;margin-top:10px;text-align:center}
+.cta:disabled{background:var(--panel2);color:var(--mute)}
+.go{background:var(--orange);color:#2a1600;border-radius:99px;padding:7px 12px;font-weight:900;flex:none}
+.go:disabled{background:var(--panel2);color:var(--mute)}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.day{border:1px solid var(--line);border-radius:12px;padding:7px 2px;text-align:center;font-size:11px;min-width:0}
+.day b{display:block;font-size:13px}
+.day.done{background:var(--water2);border-color:var(--water2)}
+.day.now{border-color:var(--orange);border-width:2px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.slot{border:1px dashed var(--line);border-radius:14px;text-align:center;padding:10px 4px;min-height:86px;font-size:12px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:0}
+.slot.ok{border-style:solid;border-color:var(--water);background:var(--panel2)}
+#veil{position:fixed;inset:0;background:#030c0eb8;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+#sheet{background:var(--panel);width:100%;max-width:472px;max-height:88%;overflow-y:auto;border-radius:26px 26px 0 0;border-top:3px solid var(--water);padding:16px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));animation:up .22s ease-out}
+#sheet .item{background:var(--panel2)}
+@keyframes up{from{transform:translateY(40px)}}
+.x{float:right;width:32px;height:32px;border-radius:50%;background:var(--panel2)}
+.big{font-size:54px;text-align:center;line-height:1.2}
+#toast{position:fixed;left:50%;translate:-50% 0;top:calc(env(safe-area-inset-top,0px) + 10px);background:var(--ink);color:#0b1f24;padding:9px 16px;border-radius:99px;z-index:40;max-width:90%;width:max-content;text-align:center}
+input[type=text],input[type=search],input[type=number],input[type=url],select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.home.cipher #pool{width:min(100%,300px,36vh);min-width:200px}
+.home.cipher .stage{min-height:200px}
+@media (max-height:720px){
+  .daily i{display:none}
+  .balance{font-size:26px;padding:0}
+  #pool,.home.cipher #pool{width:min(100%,300px,32vh);min-width:170px}
+  .stage,.home.cipher .stage{min-height:176px}
+  .home.cipher .cipherbox>.small{display:none}
+}
+.soc{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;background:var(--water2);color:#fff}
+.soc svg{width:28px;height:28px}
+a.go{text-decoration:none;font-size:14px}
+.purse{background:linear-gradient(135deg,var(--water2),var(--panel2));border-radius:22px;padding:18px 12px;text-align:center;margin-top:8px}
+.plus{color:var(--water)}.minus{color:var(--bad)}
+.item b{white-space:nowrap}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.three .cta{font-size:13px;padding:12px 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .cta{font-size:14px;padding:12px 6px}
+.soft{background:var(--panel2);color:var(--ink)}
+.tag{display:inline-block;font-size:10px;background:var(--panel2);border-radius:6px;padding:1px 6px;margin-bottom:2px;color:var(--orange)}
+.link{color:var(--bad);font-size:12px;padding:4px 0}
+.item .grow{overflow-wrap:anywhere}
+.stage{position:relative}
+.wear{position:absolute;top:0;right:0;z-index:2;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 8px;font-size:11px;line-height:1.3}
+.wear i{display:block;font-style:normal;font-size:20px}
+.mirror{width:min(52vw,190px,30vh);margin:4px auto 8px}.mirror svg{width:100%;height:auto;display:block;overflow:visible}
+.thumb{width:48px;height:48px;flex:none}.thumb svg{width:100%;height:100%;display:block;overflow:visible}
+.go.soft{display:inline-block}
+.tabs button{min-width:0}
+/* анимация главного экрана */
+.eye-open,.eye-joy{opacity:0}
+.alive .c-body{animation:breathe 3.6s ease-in-out infinite}
+.alive .c-head{transform-origin:160px 214px;animation:sway 7.2s ease-in-out infinite}
+.alive .ear-l{transform-origin:100px 104px;animation:ear 5.3s ease-in-out infinite}
+.alive .ear-r{transform-origin:220px 104px;animation:ear 6.7s ease-in-out -2s infinite reverse}
+.alive .c-yuzu{transform-origin:160px 78px;animation:wobble 3.1s ease-in-out infinite}
+.alive .eye-shut{animation:shut 7s steps(1,end) infinite}
+.alive .eye-open{animation:peek 7s steps(1,end) infinite}
+.alive .wave-a{animation:waveA 4.5s linear infinite}
+.alive .wave-b{animation:waveB 6.5s linear infinite}
+.alive .c-paws{animation:breathe 2.6s ease-in-out -1s infinite}
+.alive .bubble{animation:bubble 3.4s ease-in infinite;opacity:0}
+.happy .eye-shut,.happy .eye-open{animation:none!important;opacity:0}
+.happy .eye-joy{opacity:1}
+.alive.happy .c-yuzu{animation:hop .55s ease-out}
+.alive.happy .ear-l,.alive.happy .ear-r{animation:flap .3s ease-in-out 2}
+@keyframes breathe{50%{transform:translateY(5px)}}
+@keyframes sway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
+@keyframes ear{0%,82%,100%{transform:rotate(0)}86%{transform:rotate(-14deg)}90%{transform:rotate(6deg)}94%{transform:rotate(-8deg)}}
+@keyframes flap{50%{transform:rotate(-16deg)}}
+@keyframes wobble{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes hop{35%{transform:translateY(-24px) rotate(18deg)}70%{transform:translateY(2px) rotate(-8deg)}}
+@keyframes shut{0%{opacity:1}68%{opacity:0}77%{opacity:1}79%{opacity:0}91%{opacity:1}}
+@keyframes peek{0%{opacity:0}68%{opacity:1}77%{opacity:0}79%{opacity:1}91%{opacity:0}}
+@keyframes waveA{to{transform:translateX(-160px)}}
+@keyframes waveB{to{transform:translateX(160px)}}
+@keyframes bubble{15%{opacity:.8}100%{transform:translateY(-52px);opacity:0}}
+#pool::before{content:"";position:absolute;inset:0;border-radius:50%;animation:glow 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes glow{0%,100%{box-shadow:0 0 14px 0 #45cfc030}50%{box-shadow:0 0 38px 8px #45cfc066}}
+.home{position:relative}
+.home>:not(.ambient){position:relative;z-index:1}
+.ambient{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.ambient span{position:absolute;top:0;height:100%;animation:rise linear infinite;opacity:0}
+.ambient span::after{content:"";display:block;width:var(--s);height:var(--s);border-radius:50%;background:#ffffff1c;border:1px solid #ffffff40}
+.ambient span:nth-child(3n)::after{background:#ff9d1e70;border-color:#ffd08a80}
+@keyframes rise{0%{transform:translate(0,100%);opacity:0}10%{opacity:1}50%{transform:translate(14px,48%)}85%{opacity:.8}100%{transform:translate(-6px,-4%);opacity:0}}
+.daily.hot i{animation:wiggle 3s ease-in-out infinite}
+.daily.hot:nth-child(2) i{animation-delay:.4s}.daily.hot:nth-child(3) i{animation-delay:.8s}
+@keyframes wiggle{0%,70%,100%{transform:none}76%{transform:translateY(-4px) rotate(-14deg)}82%{transform:rotate(12deg)}88%{transform:translateY(-2px) rotate(-6deg)}}
+.daily.hot::after{animation:blip 1.6s ease-in-out infinite}
+@keyframes blip{50%{transform:scale(1.5);opacity:.6}}
+.home .balance .coin{animation:coinbob 2.4s ease-in-out infinite}
+@keyframes coinbob{50%{transform:translateY(-5px) rotate(10deg)}}
+.home .bar i{position:relative;overflow:hidden;transition:width .4s}
+.home .bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffffb0 50%,transparent 70%);animation:shine 2.8s linear infinite}
+@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.enter>:not(.ambient){animation:enter .45s ease-out backwards}
+.enter>:nth-child(3){animation-delay:.06s}.enter>:nth-child(4){animation-delay:.12s}.enter>:nth-child(5){animation-delay:.18s}.enter>:nth-child(6){animation-delay:.24s}
+@keyframes enter{from{transform:translateY(16px);opacity:0}}
+.fx{position:fixed;pointer-events:none;z-index:29;border-radius:50%}
+.ring{width:70px;height:70px;margin:-35px;border:3px solid #fff;animation:ring .55s ease-out forwards}
+@keyframes ring{from{transform:scale(.2);opacity:.9}to{transform:scale(1.5);opacity:0}}
+.drop{width:11px;height:11px;margin:-5px;background:#ff9d1e;border:2px solid #ffd08a;animation:drop .65s cubic-bezier(.2,.7,.5,1) forwards}
+@keyframes drop{60%{opacity:1}to{transform:translate(var(--dx),var(--dy));opacity:0}}
+/* загрузочный экран */
+#loader{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 38%,#1c525a,#0b1f24 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:env(safe-area-inset-top,0px) 24px env(safe-area-inset-bottom,0px);text-align:center;transition:opacity .45s}
+#loader.done{opacity:0;pointer-events:none}
+#lart{width:min(62vw,240px,36vh);aspect-ratio:1}
+#lart svg{width:100%;height:100%;display:block;overflow:visible}
+#loader h1{font-size:clamp(28px,10vw,40px);margin:8px 0 0;text-transform:uppercase;letter-spacing:.03em;line-height:1.15}
+#loader h1 span{display:block;color:var(--orange)}
+.load{width:min(100%,260px);height:12px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.load i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--water),var(--orange));transition:width .25s linear}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.float,.fx,.ambient{display:none}}
+</style>
+
+<div id="app">
+  <header>
+    <div class="row">
+      <button class="who grow" data-act="settings"><span class="ava" id="ava"></span><span class="grow"><b id="pname"></b><span class="small" id="savestate">Хозяин купальни</span></span></button>
+      <button class="iconbtn" id="adminbtn" data-act="admin" hidden>Админ</button>
+      <button class="iconbtn" data-act="settings">Настройки</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>За тап</span><b id="sTap"></b></div>
+      <div class="stat"><span>До уровня</span><b id="sNext"></b></div>
+      <div class="stat"><span>Доход в час</span><b id="sHour"></b></div>
+    </div>
+  </header>
+  <main id="main"></main>
+  <nav id="nav"></nav>
+</div>
+<div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status" hidden></div>
+<div id="loader">
+  <div id="lart" class="alive"></div>
+  <h1>Capy <span>Onsen</span></h1>
+  <div class="load" id="load" role="progressbar" aria-label="Загрузка" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  <p class="small" id="ltip">Греем воду…</p>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const COIN = '<svg class="coin" viewBox="0 0 24 24" aria-label="мандаринов"><circle cx="12" cy="13" r="10" fill="#ff9d1e" stroke="#c96a05" stroke-width="2"/><path d="M12 6c1-4 5-5 8-4-1 3-4 5-8 4z" fill="#6fbf4a"/><circle cx="8.5" cy="11" r="2" fill="#ffd08a"/></svg>';
+
+const LEAGUES = [['Лужица',0],['Ручеёк',5e3],['Пруд',25e3],['Озеро',1e5],['Река',1e6],['Водопад',2e6],['Горячий ключ',1e7],['Лагуна',5e7],['Океан',1e8],['Легенда пара',1e9]];
+const CATS = [['bath','Баня'],['team','Команда'],['market','Рынок'],['special','Особое']];
+/* id, раздел, значок, название, цена, доход в час, условие [карта, уровень] или ['lvl', лига] */
+const CARDS = [
+ ['towel','bath','🧺','Прокат полотенец',150,40],
+ ['broom','bath','🌿','Берёзовые веники',500,90],
+ ['tub','bath','🛁','Кедровая купель',1200,180],
+ ['stove','bath','🔥','Дровяная печь',3000,380],
+ ['yuzu','bath','🍊','Мандариновая ванна',6000,720,['tub',3]],
+ ['massage','bath','💆','Массаж лапками',15000,1600,['yuzu',2]],
+ ['boss','team','👔','Директор купальни',1000,150],
+ ['duck','team','🦆','Утка-администратор',400,70],
+ ['frog','team','🐸','Лягушка-маркетолог',900,130],
+ ['turtle','team','🐢','Черепаха-бухгалтер',2500,320],
+ ['crane','team','🦩','Служба заботы',5000,600,['duck',5]],
+ ['otter','team','🦦','Отдел выдр-разработчиков',12000,1350,['boss',5]],
+ ['tea','market','🍵','Чайная лавка',300,60],
+ ['grass','market','🥬','Салатный бар',800,120],
+ ['soap','market','🧼','Фабрика мыла',2000,270],
+ ['shop','market','🛍️','Сувениры',4500,540],
+ ['franch','market','🏪','Франшиза у соседнего пруда',20000,2100,['shop',3]],
+ ['export','market','🚢','Экспорт мандаринов',60000,5600,['franch',3]],
+ ['blog','special','📸','Блог о релаксе',700,110],
+ ['radio','special','📻','Лягушачье радио',1800,240],
+ ['festival','special','🏮','Фестиваль фонарей',8000,950,['blog',4]],
+ ['hotel','special','🏨','Гостиница на воде',35000,3500,['lvl',3]],
+ ['train','special','🚂','Банный экспресс',120000,10500,['lvl',4]],
+ ['moon','special','🌕','Купальня на Луне',1000000,70000,['lvl',6]]
+].map(([id,cat,icon,name,price,profit,req]) => ({id,cat,icon,name,price,profit,req}));
+const BY = Object.fromEntries(CARDS.map(c => [c.id,c]));
+const DAILY = [500,1000,2500,5000,10000,15000,25000,50000,100000,250000];
+const MORSE = {'А':'.-','Б':'-...','В':'.--','Г':'--.','Д':'-..','Е':'.','Ж':'...-','З':'--..','И':'..','Й':'.---','К':'-.-','Л':'.-..','М':'--','Н':'-.','О':'---','П':'.--.','Р':'.-.','С':'...','Т':'-','У':'..-','Ф':'..-.','Х':'....','Ц':'-.-.','Ч':'---.','Ш':'----','Щ':'--.-','Ы':'-.--','Ь':'-..-','Э':'..-..','Ю':'..--','Я':'.-.-'};
+/* одноразовые шифры и комбо: по одной паре на день с 28.11.2026 по 28.02.2027, без повторов */
+const PLAN = [
+ ['МЫЛО','grass tea shop'],
+ ['ПАР','radio frog duck'],
+ ['БАНЯ','duck soap blog'],
+ ['ВОДА','turtle tub duck'],
+ ['ПРУД','towel boss broom'],
+ ['ТАЗ','shop tub turtle'],
+ ['ЧАЙ','tub boss duck'],
+ ['ЖАР','boss tea stove'],
+ ['ВЕНИК','frog broom shop'],
+ ['ПЕНА','boss soap tub'],
+ ['РЕКА','soap shop broom'],
+ ['ЛАПА','blog grass boss'],
+ ['СОН','tub frog tea'],
+ ['ДЗЕН','frog boss broom'],
+ ['КАПЛЯ','broom towel grass'],
+ ['ОЗЕРО','tub radio soap'],
+ ['РУЧЕЙ','towel shop broom'],
+ ['ВОЛНА','blog soap turtle'],
+ ['ГОРА','tea towel shop'],
+ ['ЛЕС','stove radio broom'],
+ ['МОРЕ','blog soap radio'],
+ ['ДУШ','towel stove grass'],
+ ['МОХ','boss broom tub'],
+ ['КЕДР','turtle grass boss'],
+ ['ДУБ','blog soap grass'],
+ ['ЛИПА','boss turtle soap'],
+ ['МЯТА','towel soap tea'],
+ ['МЕД','shop tub grass'],
+ ['САД','turtle broom grass'],
+ ['ПЛОТ','shop blog tub'],
+ ['МОСТ','stove duck grass'],
+ ['УТКА','stove blog soap'],
+ ['ЖАБА','tub soap towel'],
+ ['ВЫДРА','duck boss grass'],
+ ['НОРА','blog broom stove'],
+ ['ТРАВА','tub soap broom'],
+ ['ЛИСТ','shop blog radio'],
+ ['КОРА','tub stove boss'],
+ ['ДЫМ','radio blog frog'],
+ ['ПЕЧЬ','radio tea shop'],
+ ['УГОЛЬ','towel turtle stove'],
+ ['ДРОВА','duck blog shop'],
+ ['БОЧКА','turtle grass shop'],
+ ['КОВШ','towel duck shop'],
+ ['ЩЕТКА','frog turtle broom'],
+ ['ГУБКА','duck turtle shop'],
+ ['ХАЛАТ','soap grass boss'],
+ ['ТАПКИ','tea duck tub'],
+ ['СОЛЬ','boss tea radio'],
+ ['МАСЛО','grass blog towel'],
+ ['СОК','blog shop broom'],
+ ['ЛЕД','stove duck boss'],
+ ['СНЕГ','stove radio towel'],
+ ['ДОЖДЬ','turtle tea frog'],
+ ['РОСА','tub turtle grass'],
+ ['ТУМАН','boss broom turtle'],
+ ['ВЕТЕР','towel tea frog'],
+ ['НЕБО','stove broom boss'],
+ ['ЛУНА','shop stove blog'],
+ ['ЗАРЯ','turtle radio stove'],
+ ['УТРО','tea soap blog'],
+ ['ВЕЧЕР','broom blog tub'],
+ ['НОЧЬ','radio tub shop'],
+ ['ЛЕТО','grass turtle blog'],
+ ['ЗИМА','blog shop tea'],
+ ['ВЕСНА','grass radio blog'],
+ ['ОСЕНЬ','soap broom stove'],
+ ['ОТДЫХ','tea broom duck'],
+ ['ПОКОЙ','shop stove radio'],
+ ['УЮТ','broom stove tea'],
+ ['СМЕХ','tea shop soap'],
+ ['ДРУГ','duck stove tea'],
+ ['ДОМ','shop towel blog'],
+ ['ПЛЕСК','blog soap tub'],
+ ['БРОД','frog duck grass'],
+ ['ОМУТ','tub duck towel'],
+ ['ИВА','stove turtle broom'],
+ ['РОЗА','shop tub stove'],
+ ['ПИОН','towel blog soap'],
+ ['ЛОТОС','grass radio towel'],
+ ['КАМЫШ','tub broom frog'],
+ ['ТИНА','turtle shop broom'],
+ ['ИЛ','frog radio soap'],
+ ['ПЕСОК','duck shop tub'],
+ ['КАМЕНЬ','towel shop grass'],
+ ['СКАЛА','broom duck shop'],
+ ['РОДНИК','tea tub soap'],
+ ['КЛЮЧ','towel frog duck'],
+ ['ПОТОК','turtle broom tub'],
+ ['ЗАВОДЬ','turtle towel grass'],
+ ['ОСТРОВ','broom shop grass'],
+ ['БЕРЕГ','boss grass radio'],
+ ['ЛОДКА','stove soap towel']
+];
+const CIPHER_PRIZE = 10000, COMBO_PRIZE = 25000, OFFLINE_CAP = 3*3600e3, KEY = 'kapibanya-v1';
+const SPRINGS = [['forest','Лесной источник','#45cfc0','#17877f','🌲'],['mountain','Горный источник','#7bb8f5','#2f66a8','⛰️'],['sunset','Закатный источник','#f59a8b','#a84a63','🌇']];
+
+/* Ссылки на ваши страницы: впишите адрес, начинающийся с https://. Пока пусто, кнопка показывает «Скоро». */
+const LINKS = { tg: 'https://t.me/capyonsen_game', tt: '', ig: '' };
+/* значки собственные: сообщение, видео, фото */
+const icon = body => '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+body+'</svg>';
+const SOCIALS = [
+ ['tg','Telegram','Подпишитесь на канал',icon('<path d="M6 6h20v15H15l-7 6v-6H6z"/><path d="M11 13.5h.1M16 13.5h.1M21 13.5h.1" stroke-width="3.6"/>')],
+ ['tt','TikTok','Посмотрите новое видео',icon('<rect x="4" y="7" width="24" height="18" rx="4"/><path d="M13 12v8l8-4z" fill="currentColor"/>')],
+ ['ig','Instagram','Оцените свежие фото',icon('<rect x="5" y="5" width="22" height="22" rx="3"/><circle cx="12" cy="12" r="2.4"/><path d="M6 24l8-7 5 4 4-4 4 4"/>')]
+];
+const SOCIAL_PRIZE = 5000;
+const linkOf = id => /^https:\/\//.test(LINKS[id]) ? LINKS[id] : '';
+
+/* облики: id, название, цена в мандаринах */
+const SKINS = [['base','Банный халат лиги',0],['chef','Шеф-повар',25000],['pirate','Пират',75000],['ninja','Ниндзя',150000],['astro','Космонавт',400000]];
+const CLANS = [['mandarin','Мандариновая гильдия','🍊'],['steam','Паровой отряд','♨️'],['bamboo','Бамбуковый круг','🎋'],['wave','Морская волна','🌊'],['lantern','Ночные фонари','🏮']];
+/* лиги кланов: название, значок, порог общего вклада, разовая награда участнику */
+const CLAN_LEAGUES = [['Бронзовая','🥉',0,0],['Серебряная','🥈',100000,5000],['Золотая','🥇',1000000,15000],['Платиновая','💠',10000000,40000],['Алмазная','💎',100000000,100000]];
+
+/* ---------- состояние ---------- */
+const dayKey = (d = new Date()) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fresh = () => ({v:1,name:'Капи',coins:0,total:0,energy:1000,multi:0,limit:0,cards:{},spring:'forest',vibro:true,
+  streak:0,lastClaim:'',claimed:{},done:0,nickSet:false,nickPasses:0,renamed:false,skin:'base',skins:{},clan:'',clanPower:0,spent:0,grantN:0,log:[],day:'',taps:0,ups:0,refills:0,combo:[],comboDone:false,comboHint:false,cipherPos:0,cipherDone:false,t:Date.now(),act:0});
+function clean(raw){
+  const s = fresh();
+  if (!raw || typeof raw !== 'object') return s;
+  for (const k in s) {
+    const d = s[k], v = raw[k];
+    if (typeof d === 'number') { if (Number.isFinite(v) && v >= 0) s[k] = v; }
+    else if (typeof d === 'string') { if (typeof v === 'string') s[k] = v.slice(0,40); }
+    else if (typeof d === 'boolean') { if (typeof v === 'boolean') s[k] = v; }
+  }
+  for (const c of CARDS) { const n = raw.cards && raw.cards[c.id]; if (Number.isInteger(n) && n > 0) s.cards[c.id] = Math.min(n,50); }
+  if (Array.isArray(raw.combo)) s.combo = raw.combo.filter(id => BY[id]);
+  if (raw.claimed && typeof raw.claimed === 'object') for (const k in raw.claimed) if (raw.claimed[k] === true) s.claimed[k] = true;
+  if (s.name !== 'Капи') s.nickSet = true;
+  for (const k of SKINS) if (raw.skins && raw.skins[k[0]] === true) s.skins[k[0]] = true;
+  if (!s.skins[s.skin]) s.skin = 'base';
+  if (!CLANS.some(c => c[0] === s.clan)) s.clan = '';
+  if (Array.isArray(raw.log)) s.log = raw.log.filter(x => x && Number.isFinite(x.t) && Number.isFinite(x.v) && typeof x.label === 'string').slice(0,40).map(x => ({t:x.t, v:x.v, label:x.label.slice(0,60)}));
+  return s;
+}
+function note(label,v){ S.log.unshift({t:Date.now(), label:label.slice(0,60), v:Math.round(v)}); S.log.length = Math.min(S.log.length,40); }
+function readLocal(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+let S = clean(window.claude?.hot?.data?.state || readLocal());
+/* Имя из Telegram доступно, когда игра открыта как Mini App (на своём сайте с подключённым telegram-web-app.js). */
+function telegramName(){
+  const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
+  if (!u) return '';
+  return String(u.username ? '@'+u.username : [u.first_name,u.last_name].filter(Boolean).join(' ')).slice(0,40);
+}
+function useTelegramName(){ const n = telegramName(); if (n && !S.renamed) { S.name = n; S.nickSet = true; } }
+useTelegramName();
+/* ник выбирается один раз: окно нельзя закрыть, пока ник не сохранён */
+function askName(){
+  if (S.nickSet || sheetKind === 'nick' || !$('#veil').hidden || $('#loader')) return;
+  sheet('<div class="big">👋</div><h1>Выберите ник</h1><p class="center small">Впишите ник или имя из Telegram. <b>Бесплатно ник выбирается один раз</b>, потом смена стоит 100 ⭐ Telegram.</p><input type="text" id="nick" maxlength="33" placeholder="@nickname или имя" aria-label="Ник или имя в Telegram" autocomplete="off"><button class="cta" data-act="saveNick">Сохранить</button>','nick');
+  $('#sheet .x').remove();
+}
+function saveNick(){
+  if (S.nickSet) return;
+  const name = ($('#nick')?.value || '').replace(/\s+/g,' ').trim().slice(0,33);
+  if (name.length < 2 || name === 'Капи') return toast('Введите свой ник: минимум 2 символа');
+  S.name = name; S.nickSet = true; touched(); saveLocal(); closeSheet(); render(); toast('Ник сохранён'); flushCloud(true);
+}
+/* Смена ника за звёзды Telegram. Оплата работает, когда игра открыта внутри Telegram с вашего сервера
+   (папка capy-pay): там PAY_API = '/api'. Оплаченные смены хранит и проверяет сервер. */
+const NICK_STARS = 100, PAY_API = '';
+let paying = false;
+const initData = () => window.Telegram?.WebApp?.initData || '';
+const canPayStars = () => !!(PAY_API && initData() && window.Telegram?.WebApp?.openInvoice);
+async function api(path, body = {}){
+  const r = await fetch(PAY_API+path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...body, initData:initData()})}).catch(() => null);
+  const j = await r?.json().catch(() => null);
+  if (!r?.ok || !j) throw new Error(j?.error || 'Сервер не отвечает, попробуйте позже');
+  return j;
+}
+async function syncPay(){
+  if (!canPayStars()) return false;
+  try {
+    const me = await api('/me');
+    S.nickPasses = me.credits;
+    if (me.nick) { S.name = me.nick; S.nickSet = true; S.renamed = true; }
+    saveLocal(); return true;
+  } catch { return false; }
+}
+async function openNickBuy(){
+  await syncPay();
+  const ok = canPayStars();
+  if (ok && S.nickPasses > 0) return openRename();
+  sheet(`<div class="big">⭐</div><h1>Смена ника</h1><p class="center">Один новый ник стоит <b>${NICK_STARS} звёзд Telegram</b>.</p>
+  ${ok ? '<label class="item"><input type="checkbox" id="agree"><span class="grow small">Принимаю условия: одна оплата даёт одну смену ника. Вопросы и возврат: команда /paysupport в боте, условия: /terms.</span></label>' : '<p class="center small">Оплата работает только в игре, открытой через Telegram-бота. Здесь звёзды не списываются, ник остаётся прежним.</p>'}
+  <button class="cta" data-act="nickPay" ${ok?'':'disabled'}>${ok?'Оплатить '+NICK_STARS+' ⭐':'Здесь оплата недоступна'}</button><button class="cta" data-act="settings">Назад</button>`);
+}
+async function payNick(){
+  if (paying || !canPayStars()) return;
+  if (!$('#agree')?.checked) return toast('Отметьте согласие с условиями');
+  paying = true;
+  try {
+    const {link} = await api('/invoice', {agree:true});
+    window.Telegram.WebApp.openInvoice(link, async status => {
+      if (status !== 'paid' && status !== 'pending') { paying = false; return toast(status === 'cancelled' ? 'Оплата отменена' : 'Оплата не прошла'); }
+      toast('Проверяем оплату…');
+      for (let i = 0; i < 10; i++) {
+        await syncPay();
+        if (S.nickPasses > 0) { paying = false; render(); return openRename(); }
+        await new Promise(r => setTimeout(r, 1500));
+      }
+      paying = false; toast('Оплата ещё обрабатывается. Загляните в профиль чуть позже');
+    });
+  } catch (e) { paying = false; toast(e.message || 'Не удалось открыть оплату'); }
+}
+function openRename(){
+  sheet(`<div class="big">✏️</div><h1>Новый ник</h1><p class="center small">Оплаченная смена сохраняется, пока вы ею не воспользуетесь.</p><input type="text" id="rename" maxlength="33" placeholder="${esc(S.name)}" aria-label="Новый ник" autocomplete="off"><button class="cta" data-act="renameSave">Сменить ник</button>`);
+}
+async function saveRename(){
+  if (!canPayStars()) return;
+  const name = ($('#rename')?.value || '').replace(/\s+/g,' ').trim().slice(0,33);
+  if (name.length < 2 || name === 'Капи') return toast('Введите свой ник: минимум 2 символа');
+  if (name === S.name) return toast('Это ваш нынешний ник');
+  try {
+    const me = await api('/rename', {nick:name});
+    S.name = me.nick; S.nickPasses = me.credits; S.nickSet = true; S.renamed = true; touched(); saveLocal(); closeSheet(); render(); toast('Ник изменён'); flushCloud(true);
+  } catch (e) { toast(e.message); }
+}
+const bootAct = S.act;
+
+const lvlOf = c => S.cards[c.id] || 0;
+const costOf = c => Math.round(c.price * Math.pow(1.62, lvlOf(c)));
+const gainOf = c => Math.round(c.profit * Math.pow(1.12, lvlOf(c)));
+const perHour = () => CARDS.reduce((sum,c) => { for (let i=0;i<lvlOf(c);i++) sum += Math.round(c.profit*Math.pow(1.12,i)); return sum; }, 0);
+const league = () => LEAGUES.reduce((n,l,i) => S.total >= l[1] ? i : n, 0);
+const perTap = () => 1 + league() + S.multi;
+const maxEnergy = () => 1000 + 500*S.limit + 250*league();
+const unlocked = c => !c.req || (c.req[0]==='lvl' ? league() >= c.req[1] : (S.cards[c.req[0]]||0) >= c.req[1]);
+const reqText = c => c.req[0]==='lvl' ? 'Лига «'+LEAGUES[c.req[1]][0]+'»' : BY[c.req[0]].name+', ур. '+c.req[1];
+
+function hash(str){ let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
+const planToday = () => { const [y,m,d] = S.day.split('-').map(Number); return PLAN[Math.round((Date.UTC(y,m-1,d) - Date.UTC(2026,10,28))/864e5)]; };
+const comboToday = () => planToday()?.[1].split(' ') || [];
+const wordToday = () => planToday()?.[0] || '';
+/* каждая дата засчитывается игроку только один раз, даже после сброса или перевода часов */
+function markUsed(){ if (S.cipherDone) S.claimed['c_'+S.day] = true; if (S.comboDone) S.claimed['m_'+S.day] = true; }
+function restoreUsed(){ if (S.claimed['c_'+S.day]) S.cipherDone = true; if (S.claimed['m_'+S.day]) S.comboDone = true; }
+function rollDay(){
+  const today = dayKey();
+  if (S.day === today) { markUsed(); restoreUsed(); return false; }
+  markUsed();
+  Object.assign(S,{day:today,taps:0,ups:0,refills:0,combo:[],comboDone:false,comboHint:false,cipherPos:0,cipherDone:false});
+  for (const k of Object.keys(S.claimed)) if (k.startsWith('d_')) delete S.claimed[k];
+  restoreUsed();
+  return true;
+}
+const yesterday = () => { const d = new Date(); d.setDate(d.getDate()-1); return dayKey(d); };
+const dailyReady = () => S.lastClaim !== dayKey();
+const dailyIndex = () => (S.lastClaim === yesterday() || S.lastClaim === dayKey()) ? S.streak % DAILY.length : 0;
+
+/* ---------- формат ---------- */
+const full = n => Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+function short(n){
+  for (const [v,u] of [[1e9,'B'],[1e6,'M'],[1e3,'K']]) if (n >= v) return (Math.floor(n/v*100)/100).toString().replace('.',',')+u;
+  return String(Math.floor(n));
+}
+const esc = s => String(s).replace(/[&<>"']/g, ch => '&#'+ch.charCodeAt(0)+';');
+function untilMidnight(){
+  const d = new Date(), m = new Date(d); m.setHours(24,0,0,0);
+  let s = Math.floor((m-d)/1000);
+  return [Math.floor(s/3600), Math.floor(s/60)%60, s%60].map(x => String(x).padStart(2,'0')).join(':');
+}
+
+/* ---------- сохранение ---------- */
+let store = null, myId = null, isAdmin = false, playerRef = null, cloud = null, cloudDirty = false, cloudBusy = false, lastCloud = 0;
+function saveLocal(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+function touched(){ S.act = Date.now(); cloudDirty = true; }
+async function flushCloud(force){
+  if (!cloud || !cloudDirty || cloudBusy || (!force && Date.now()-lastCloud < 15000)) return;
+  cloudBusy = true; cloudDirty = false; lastCloud = Date.now();
+  try { await cloud.set(JSON.parse(JSON.stringify(S))); }
+  catch (e) {
+    if (e && (e.code==='unavailable' || e.code==='resource_exhausted')) cloudDirty = true;
+    else { cloud = null; $('#savestate').textContent = 'Сохранено на этом устройстве'; }
+  }
+  if (playerRef) try { await playerRef.set({name:S.name, coins:Math.floor(S.coins), total:Math.floor(S.total), level:league()+1, perHour:perHour(), grantN:S.grantN, at:Date.now()}); }
+  catch (e) { if (!e || (e.code!=='unavailable' && e.code!=='resource_exhausted')) playerRef = null; }
+  if (memberRef) try {
+    if (S.clan) await memberRef.set({clan:S.clan, name:S.name, score:myScore(), at:Date.now()});
+    else if (members.some(m => m.id===myId)) await memberRef.delete();
+  } catch (e) { if (!e || (e.code!=='unavailable' && e.code!=='resource_exhausted')) memberRef = null; }
+  cloudBusy = false;
+}
+/* изменения баланса, присланные администратором */
+function applyGrants(snap){
+  const list = snap.exists && Array.isArray(snap.data().list) ? snap.data().list : [];
+  const news = list.filter(g => g && Number.isFinite(g.n) && Number.isFinite(g.v) && (g.type==='add'||g.type==='set') && g.n > S.grantN).sort((a,b) => a.n-b.n);
+  if (!news.length) return;
+  for (const g of news) {
+    const before = S.coins;
+    S.coins = Math.max(0, g.type==='set' ? g.v : S.coins + g.v);
+    S.grantN = g.n; note('Изменение от администратора', S.coins - before);
+  }
+  touched(); saveLocal(); render(); toast('Администратор изменил баланс'); flushCloud(true);
+}
+async function initCloud(){
+  if (!window.claude?.use) return;
+  try {
+    const [db,user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!db) return;
+    store = db;
+    isAdmin = !!user && await user.isOwner() === true;
+    $('#adminbtn').hidden = !isAdmin;
+    watchAds(db); watchMembers(db);
+    const uid = user ? await user.id() : null;
+    if (!uid) return;
+    myId = uid;
+    const ref = db.doc('data/users/'+uid+'/save');
+    const snap = await ref.get();
+    if (snap.exists && (snap.data().act||0) > bootAct) {
+      S = clean(JSON.parse(JSON.stringify(snap.data())));
+      await syncPay();
+      closeSheet(); useTelegramName(); rollDay(); advance(); render(); askName();
+    } else if (S.act) cloudDirty = true;
+    cloud = ref; playerRef = db.doc('players/'+uid); memberRef = db.doc('members/'+uid);
+    $('#savestate').textContent = 'В облаке';
+    db.doc('grants/'+uid).onSnapshot(applyGrants, () => {});
+    cloudDirty = true; flushCloud(true);
+  } catch { /* остаётся локальное сохранение */ }
+}
+
+/* ---------- время ---------- */
+function advance(){
+  const now = Date.now(), dt = Math.max(0, now - S.t);
+  const earned = perHour() * Math.min(dt, OFFLINE_CAP) / 3600e3;
+  S.coins += earned; S.total += earned;
+  if (dt > 60000 && earned >= 1) note('Доход без вас', earned);
+  S.energy = Math.min(maxEnergy(), S.energy + dt/1000*3);
+  S.t = now;
+  if (dt > 60000 && earned >= 1) sheet(`<div class="big">😌</div><h1>Пока вы отдыхали</h1><p class="center">Купальня заработала <b>${COIN} ${full(earned)}</b>.<br><span class="small">Без вас доход копится не дольше 3 часов.</span></p><button class="cta" data-act="close">Забрать</button>`);
+}
+function earn(n){
+  const before = league();
+  S.coins += n; S.total += n;
+  if (league() > before) { toast('Новая лига: '+LEAGUES[league()][0]+'. Тап и энергия выросли'); S.energy = maxEnergy(); if (tab==='home') drawCapy(); }
+}
+
+/* ---------- персонаж ---------- */
+const SKIN_HEAD = {
+  chef: '<path d="M114 82V58c-30-4-26-48 8-42 4-30 72-30 76 0 34-6 38 38 8 42v24q-46-14-92 0z" fill="#fff" stroke="#b9c6cc" stroke-width="4" stroke-linejoin="round"/><path d="M140 66V44M160 62V38M180 66V44" stroke="#d5dee3" stroke-width="4" stroke-linecap="round"/>',
+  pirate: '<path d="M96 98l142 40" stroke="#18181b" stroke-width="5"/><circle cx="198" cy="123" r="18" fill="#18181b"/><path d="M76 94q20-22 40-20 6-60 44-60t44 60q20-2 40 20-84-30-168 0z" fill="#26262c" stroke="#ffd65c" stroke-width="4" stroke-linejoin="round"/><circle cx="160" cy="46" r="13" fill="#ff9d1e" stroke="#fff" stroke-width="3"/>',
+  ninja: '<path d="M232 90l40-14-12 20 22 14-48-6z" fill="#2b2f4a"/><path d="M85 112q75-36 150 0l-4-26q-71-34-142 0z" fill="#2b2f4a"/><rect x="138" y="76" width="44" height="18" rx="5" fill="#c9d2dc" stroke="#6c7885" stroke-width="3"/>',
+  astro: '<circle cx="160" cy="126" r="114" fill="#bfe8ff" fill-opacity=".16" stroke="#e6edf3" stroke-width="8"/><path d="M72 100q14-52 66-72" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"/>'
+};
+const SKIN_BODY = {
+  chef: ['#a8693a','<path d="M122 218h76l14 80h-104z" fill="#fff"/><circle cx="148" cy="240" r="5" fill="#ff9d1e"/><circle cx="172" cy="240" r="5" fill="#ff9d1e"/>'],
+  pirate: ['#d8483a','<path d="M82 234q78 22 156 0M76 258q84 20 168 0" fill="none" stroke="#fff" stroke-width="10"/>'],
+  ninja: ['#2b2f4a','<path d="M108 208l52 40 52-40" fill="none" stroke="#e8523f" stroke-width="12" stroke-linejoin="round"/>'],
+  astro: ['#dfe6ee','<ellipse cx="160" cy="226" rx="76" ry="16" fill="#9fb1c2"/><rect x="138" y="240" width="44" height="22" rx="6" fill="#ff9d1e"/>']
+};
+const HEAD_PATH = 'M160 62C205 62 232 88 236 128C240 162 238 190 221 208C205 225 184 232 160 232S115 225 99 208C82 190 80 162 84 128C88 88 115 62 160 62Z';
+const BODY_PATH = 'M72 278C70 220 105 188 160 188S250 220 248 278Q215 301 160 301T72 278Z';
+/* повторяемый «случайный» ряд, чтобы шерсть не менялась при перерисовке */
+function seeded(n){ return () => (n = (n * 16807) % 2147483647) / 2147483647; }
+function strokes(seed, count, cx, cy, rx, ry, ox, oy, len, color, width, opacity){
+  const r = seeded(seed); let d = '';
+  for (let i=0;i<count;i++) {
+    const a = r()*6.283, m = Math.sqrt(r()), x = cx+Math.cos(a)*rx*m, y = cy+Math.sin(a)*ry*m;
+    const dir = Math.atan2(y-oy, x-ox) + (r()-.5)*.6, l = len*(.5+r());
+    d += `M${x.toFixed(1)} ${y.toFixed(1)}q${(Math.cos(dir)*l*.5+1).toFixed(1)} ${(Math.sin(dir)*l*.5).toFixed(1)} ${(Math.cos(dir)*l).toFixed(1)} ${(Math.sin(dir)*l).toFixed(1)}`;
+  }
+  return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" opacity="${opacity}"/>`;
+}
+const HEAD_FUR = strokes(11,260,160,147,80,88,160,150,9,'#3f2412',1.1,.5) + strokes(23,240,160,135,76,78,160,150,8,'#e9bd8a',.9,.5) + strokes(31,90,160,100,60,36,160,170,11,'#f6d3a6',.7,.45);
+const BODY_FUR = strokes(41,220,160,248,90,62,160,190,13,'#3f2412',1.3,.5) + strokes(53,170,160,236,80,48,160,190,11,'#dfb07c',1,.45);
+const EDGE_FUR = (() => { const r = seeded(67); let d = '';
+  for (let i=0;i<110;i++) { const a = 2.55 + i/110*4.32 + r()*.03, x = 160+Math.cos(a)*75, y = 147+Math.sin(a)*83, l = 4+r()*6, b = a+(r()-.5)*.8+.25;
+    d += `M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(b)*l).toFixed(1)} ${(Math.sin(b)*l).toFixed(1)}`; }
+  return `<path d="${d}" stroke="#8c5c35" stroke-width="1.5" stroke-linecap="round" fill="none"/>`; })();
+const PEEL = (() => { const r = seeded(79); let out = '';
+  for (let i=0;i<46;i++) { const a = r()*6.283, m = Math.sqrt(r())*25; out += `<circle cx="${(160+Math.cos(a)*m).toFixed(1)}" cy="${(50+Math.sin(a)*m).toFixed(1)}" r=".9"/>`; }
+  return `<g fill="#a84a00" opacity=".45">${out}</g>`; })();
+const grad = (id, stops, attrs = 'cx=".42" cy=".3" r=".75"', type = 'radial') =>
+  `<${type}Gradient id="${id}" ${attrs}>${stops.map(([o,c,a=1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</${type}Gradient>`;
+function headDefs(k){
+  return `<defs><clipPath id="hc-${k}"><path d="${HEAD_PATH}"/></clipPath>
+  ${grad('fur-'+k,[[0,'#cd9763'],[.55,'#a46d40'],[1,'#5d381d']])}
+  ${grad('muz-'+k,[[0,'#b98a64'],[.65,'#8e6242'],[1,'#62412b']],'cx=".5" cy=".4" r=".65"')}
+  ${grad('nose-'+k,[[0,'#6e4b37'],[1,'#35211a']])}
+  ${grad('eye-'+k,[[0,'#6b3d1c'],[.6,'#2a1408'],[1,'#0d0603']])}
+  ${grad('ear-'+k,[[0,'#9c6a44'],[1,'#4b2c18']])}
+  ${grad('yz-'+k,[[0,'#ffd37a'],[.45,'#ff961a'],[1,'#b94f00']],'cx=".36" cy=".3" r=".75"')}
+  ${grad('leaf-'+k,[[0,'#9bd35f'],[1,'#2f6b2a']])}</defs>`;
+}
+function headSvg(level, skin = 'base', k = 'face'){
+  if (skin !== 'base') level = 0;
+  const glasses = level >= 3 ? '<g fill="#cfefff" fill-opacity=".14" stroke="#3a2416" stroke-width="3.5"><circle cx="122" cy="123" r="19"/><circle cx="198" cy="123" r="19"/><path d="M141 120q19-9 38 0" fill="none"/></g><path d="M110 114q6-8 15-7M186 114q6-8 15-7" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>' : '';
+  const crown = level >= 7 ? '<path d="M139 21l-4-27 15 13 10-20 10 20 15-13-4 27z" fill="#ffd65c" stroke="#a8730b" stroke-width="3" stroke-linejoin="round"/>' : '';
+  const ear = (side,x,r) => `<g class="ear-${side}"><g transform="rotate(${r} ${x} 86)"><ellipse cx="${x}" cy="86" rx="17" ry="22" fill="url(#ear-${k})"/><ellipse cx="${x}" cy="89" rx="8" ry="13" fill="#2e1a0f" opacity=".8"/><path d="M${x-13} 74q13-16 26 0" stroke="#c4925f" stroke-width="2" fill="none" opacity=".6"/></g></g>`;
+  const eyeX = [122,198];
+  const yuzu = skin==='chef'||skin==='pirate' ? '' : `<g class="c-yuzu"><ellipse cx="160" cy="76" rx="23" ry="5" fill="#2a1408" opacity=".35"/><circle cx="160" cy="50" r="28" fill="url(#yz-${k})"/>${PEEL}<ellipse cx="149" cy="39" rx="9" ry="6" fill="#fff" opacity=".38" transform="rotate(-35 149 39)"/><path d="M160 27q-1-7 3-10" stroke="#5a3d17" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M163 21q12-18 36-11-12 21-36 11z" fill="url(#leaf-${k})"/><path d="M164 21q16-5 31-10" stroke="#c5ec9a" stroke-width="1.2" fill="none"/>${crown}</g>`;
+  return `${headDefs(k)}${ear('l',95,-30)}${ear('r',225,30)}${EDGE_FUR}
+  <path d="${HEAD_PATH}" fill="url(#fur-${k})"/><g clip-path="url(#hc-${k})">${HEAD_FUR}</g>
+  <path d="M112 150C118 132 140 129 160 129s42 3 48 21c8 22 6 48-8 62-12 12-26 14-40 14s-28-2-40-14c-14-14-16-40-8-62z" fill="url(#muz-${k})" opacity=".93"/>
+  ${strokes(97,150,160,180,46,42,160,150,5,'#e6c19a',.7,.4)}
+  ${eyeX.map(x => `<ellipse cx="${x}" cy="122" rx="17" ry="13" fill="#4a2b17" opacity=".38"/>`).join('')}
+  <g class="eye-shut" fill="none" stroke-linecap="round">${eyeX.map(x => `<path d="M${x-13} 123q13 9 26 0" stroke="#1f1009" stroke-width="4"/><path d="M${x-13} 117q13-8 26 0" stroke="#d6a674" stroke-width="2.5" opacity=".7"/>`).join('')}</g>
+  <g class="eye-open">${eyeX.map(x => `<ellipse cx="${x}" cy="123" rx="11" ry="9.5" fill="url(#eye-${k})"/><circle cx="${x+4}" cy="119.5" r="2.8" fill="#fff"/><circle cx="${x-4}" cy="126" r="1.3" fill="#fff" opacity=".7"/><path d="M${x-13} 120q13-13 26 0" stroke="#2a170c" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('')}</g>
+  <g class="eye-joy" fill="none" stroke="#1f1009" stroke-width="5" stroke-linecap="round">${eyeX.map(x => `<path d="M${x-12} 127q12-14 24 0"/>`).join('')}</g>
+  <path d="M129 155c10-12 52-12 62 0 7 11-1 22-13 24-8 1-12-4-18-4s-10 5-18 4c-12-2-20-13-13-24z" fill="url(#nose-${k})" opacity=".9"/>
+  <path d="M137 160q9-5 13 3-7 0-9 8-8-3-4-11zM183 160q-9-5-13 3 7 0 9 8 8-3 4-11z" fill="#140a06"/>
+  <path d="M139 152q21-7 42 0" stroke="#b58a6c" stroke-width="2" fill="none" opacity=".7" stroke-linecap="round"/>
+  <path d="M160 177v21m-23 5q13 9 23-5 10 14 23 5" fill="none" stroke="#2e1a10" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M146 213q14 7 28 0" stroke="#3c2416" stroke-width="2" fill="none" opacity=".6" stroke-linecap="round"/>
+  <g fill="#3a2214"><circle cx="128" cy="188" r="1.5"/><circle cx="122" cy="196" r="1.5"/><circle cx="133" cy="196" r="1.5"/><circle cx="192" cy="188" r="1.5"/><circle cx="198" cy="196" r="1.5"/><circle cx="187" cy="196" r="1.5"/></g>
+  <path d="M128 188q-30-6-52 2M123 196q-26 1-45 15M133 197q-18 8-27 22M192 188q30-6 52 2M197 196q26 1 45 15M187 197q18 8 27 22" stroke="#f3e0c6" stroke-width="1" fill="none" opacity=".65" stroke-linecap="round"/>
+  ${glasses}${yuzu}${SKIN_HEAD[skin]||''}`;
+}
+function capy(level, spring, clip = 'clip', skin = S.skin){
+  const dress = SKIN_BODY[skin], rank = dress ? 0 : level, k = clip;
+  const sp = SPRINGS.find(s => s[0]===spring) || SPRINGS[0];
+  const scarf = rank >= 2 ? `<path d="M96 212q64 32 128 0l8 22q-72 38-144 0z" fill="#d63f2f"/><path d="M110 222l-8 44 26 6 6-38z" fill="#b83224"/><path d="M104 226q56 26 112 0M99 233q61 30 122 0" stroke="#ff8a76" stroke-width="2" fill="none" opacity=".6"/>` : '';
+  const bow = rank >= 5 ? '<path d="M160 237l-28-15v32zM160 237l28-15v32z" fill="#ffd65c" stroke="#a8730b" stroke-width="3"/><circle cx="160" cy="237" r="8" fill="#ffd65c" stroke="#a8730b" stroke-width="3"/>' : '';
+  const bubbles = [[54,292,5,0],[88,306,3,1.3],[252,298,6,.6],[276,282,3,2.2],[160,308,4,1.8],[212,310,3,2.8]]
+    .map(([x,y,r,d]) => `<circle class="bubble" cx="${x}" cy="${y}" r="${r}" style="animation-delay:${d}s"/>`).join('');
+  const glow = [[62,92,15],[96,52,8],[262,108,12],[232,58,7],[46,178,7],[278,196,9]]
+    .map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#lamp-${k})"/>`).join('');
+  const wave = 'M-160 258q40-12 80 0' + 't80 0'.repeat(7);
+  return `<svg viewBox="0 0 320 320" role="img" aria-label="Капибара с мандарином на голове в купели">
+  <defs><clipPath id="${clip}"><circle cx="160" cy="160" r="150"/></clipPath><clipPath id="bc-${k}"><path d="${BODY_PATH}"/></clipPath>
+  ${grad('sky-'+k,[[0,'#04121a'],[.55,sp[3]],[1,sp[2]]],'x1="0" y1="0" x2="0" y2="1"','linear')}
+  ${grad('lamp-'+k,[[0,'#ffe3a8',.95],[.3,'#ffbd5c',.45],[1,'#ffbd5c',0]],'cx=".5" cy=".5" r=".5"')}
+  ${grad('mist-'+k,[[0,'#ffffff',.55],[1,'#ffffff',0]],'cx=".5" cy=".5" r=".5"')}
+  ${grad('body-'+k,[[0,'#bd8654'],[.6,'#91603a'],[1,'#4c2e18']])}
+  ${grad('shade-'+k,[[.35,'#000000',0],[1,'#000000',.5]],'cx=".45" cy=".3" r=".75"')}
+  ${grad('drop-'+k,[[0,'#1b0d05',.65],[1,'#1b0d05',0]],'cx=".5" cy=".5" r=".5"')}
+  ${grad('water-'+k,[[0,sp[2],.62],[.45,sp[2],.88],[1,sp[3],.98]],'x1="0" y1="0" x2="0" y2="1"','linear')}
+  ${grad('paw-'+k,[[0,'#9a6a45'],[1,'#472b19']])}
+  ${grad('wood-'+k,[[0,'#f0bd80'],[.35,'#b87a43'],[.65,'#7c4c27'],[1,'#c28a52']],'x1="0" y1="0" x2="1" y2="1"','linear')}</defs>
+  <g clip-path="url(#${clip})"><rect width="320" height="320" fill="url(#sky-${k})"/>${glow}
+    <path d="M0 232q22-34 52-22 16-26 46-6 18 12 24 36zM320 226q-24-36-54-18-20-22-44 0-14 14-20 32z" fill="#10252a" opacity=".7"/>
+    <path class="wave-b" d="M-320 244q40-14 80 0${'t80 0'.repeat(9)}v90H-320z" fill="${sp[2]}" opacity=".55"/></g>
+  <g><ellipse class="steam" cx="62" cy="190" rx="34" ry="72" fill="url(#mist-${k})"/><ellipse class="steam" cx="264" cy="172" rx="30" ry="80" fill="url(#mist-${k})"/><ellipse class="steam" cx="228" cy="82" rx="26" ry="42" fill="url(#mist-${k})"/></g>
+  <g class="c-body">
+    <path d="${BODY_PATH}" fill="${dress?dress[0]:`url(#body-${k})`}"/>
+    ${dress ? `<g clip-path="url(#bc-${k})">${dress[1]}</g><path d="${BODY_PATH}" fill="url(#shade-${k})"/>` : `<g clip-path="url(#bc-${k})">${BODY_FUR}</g>`}
+    <ellipse cx="160" cy="222" rx="80" ry="22" fill="url(#drop-${k})"/>${scarf}<g class="c-head">${headSvg(level,skin,k)}</g>${bow}</g>
+  <g clip-path="url(#${clip})"><path class="wave-a" d="${wave}v80H-160z" fill="url(#water-${k})"/><path class="wave-a" d="${wave}" fill="none" stroke="#eafffb" stroke-width="2" opacity=".6"/>
+  <g fill="none" stroke="#eafffb" stroke-linecap="round"><ellipse cx="160" cy="268" rx="104" ry="13" stroke-width="1.6" opacity=".4" stroke-dasharray="46 14 80 22"/><ellipse cx="160" cy="276" rx="132" ry="22" stroke-width="1.2" opacity=".25" stroke-dasharray="70 30 40 18"/>
+  <path d="M30 290q22-6 44 0M214 298q26-7 52 0M112 306q22-6 44 0M184 284q14-4 28 0" stroke-width="2.5" opacity=".45"/></g>
+  <g fill="#ffffff" fill-opacity=".25" stroke="#fff" stroke-width="1.2">${bubbles}</g></g>
+  <g class="c-paws">${[108,212].map(x => `<ellipse cx="${x}" cy="266" rx="30" ry="7" fill="#eafffb" opacity=".35"/><ellipse cx="${x}" cy="255" rx="22" ry="15" fill="url(#paw-${k})"/><path d="M${x-10} 258q-1 7 1 11M${x} 260v11M${x+10} 258q1 7-1 11" stroke="#25140a" stroke-width="2.2" fill="none" stroke-linecap="round"/>`).join('')}</g>
+  <circle cx="160" cy="160" r="146" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="8"/>
+  <circle cx="160" cy="160" r="154" fill="none" stroke="url(#wood-${k})" stroke-width="12"/>
+  <circle cx="160" cy="160" r="156.5" fill="none" stroke="#5a3418" stroke-width="1" opacity=".6" stroke-dasharray="31 9 18 14"/>
+  <circle cx="160" cy="160" r="151.5" fill="none" stroke="#ffe0b0" stroke-width=".8" opacity=".5" stroke-dasharray="22 17 40 11"/>
+  <circle cx="160" cy="160" r="154" fill="none" stroke="#3a210f" stroke-width="12" stroke-dasharray="1.6 46.8"/>
+  </svg>`;
+}
+const faceSvg = () => '<svg viewBox="60 0 200 240" aria-hidden="true">' + headSvg(0, S.skin, 'face') + '</svg>';
+
+/* ---------- экраны ---------- */
+let tab = 'home', taskTab = 'game', walletTab = 'shop', clanTab = 'clan', cat = 'bath', cipherOn = false, signal = '', signalTimer = 0, cipherHelp = false, viewLeague = 0;
+const NAV = [['home','♨️','Баня'],['biz','🏗️','Бизнес'],['clan','🛡️','Клан'],['tasks','✅','Задания'],['wallet','👛','Кошелёк'],['season','🏆','Сезон']];
+const balance = mini => `<div class="balance${mini?' mini':''}">${COIN}<span class="jsBal">${full(S.coins)}</span></div>`;
+
+function viewHome(){
+  const i = league(), word = wordToday();
+  const daily = (act,icon,label,done,hot) => `<button class="daily${hot?' hot':''}${act==='cipher'&&cipherOn?' on':''}" data-act="${act}"><i aria-hidden="true">${icon}</i>${label}<small class="${done||!wordToday()?'':'jsTimer'}">${done?'Получено':wordToday()?untilMidnight():'Нет'}</small></button>`;
+  const mid = cipherOn ? `<div class="cipherbox">
+      <div class="letters">${[...word].map((l,n) => `<b class="${n<S.cipherPos?'ok':''}">${l}</b>`).join('')}</div>
+      <div class="signal" id="signal">${pretty(signal)}</div>
+      <div class="small">Короткое нажатие на капибару даёт точку, долгое даёт тире. Пауза завершает букву.</div>
+      <button class="pill" data-act="help">${cipherHelp ? (word[S.cipherPos]+' = '+pretty(MORSE[word[S.cipherPos]])) : 'Показать код буквы'}</button></div>`
+    : `${balance()}<button class="league" data-act="league"><span class="row"><span id="lname"></span><span class="small" id="lnum"></span></span><span class="bar" style="display:block"><i id="lbar"></i></span></button>`;
+  const ambient = Array.from({length:12}, (_,n) => `<span style="left:${(n*37+5)%96}%;--s:${6+(n*7)%13}px;animation-duration:${7+(n*5)%8}s;animation-delay:-${(n*29)%13}s"></span>`).join('');
+  return `<div class="home${cipherOn?' cipher':''}"><div class="ambient" aria-hidden="true">${ambient}</div><div class="dailies">
+    ${daily('daily','🎁','Награда',!dailyReady(),dailyReady())}
+    ${daily('cipher','📡','Шифр',S.cipherDone,!S.cipherDone && !!word)}
+    ${daily('combo','🧩','Комбо '+(S.comboDone||!word?'':S.combo.length+'/3'),S.comboDone,!S.comboDone && !!word)}
+    </div>${mid}
+    <div class="stage"><button class="wear" data-act="wardrobe"><i aria-hidden="true">👕</i>Гардероб</button><button id="pool" aria-label="${cipherOn?'Передать сигнал':'Тапнуть капибару'}"></button></div>
+    <div class="row energy"><span class="pill">⚡ <span id="en"></span></span><button class="pill" data-act="boost">🚀 Ускорение</button></div></div>`;
+}
+function viewBiz(){
+  return `${balance(true)}<div class="tabs" role="tablist">${CATS.map(([id,n]) => `<button role="tab" aria-selected="${id===cat}" data-act="cat" data-id="${id}">${n}</button>`).join('')}</div>
+  <div class="grid">${CARDS.filter(c => c.cat===cat).map(c => { const open = unlocked(c);
+    return `<button class="card${open?'':' locked'}${S.combo.includes(c.id)?' combo':''}" data-act="card" data-id="${c.id}" data-cost="${open?costOf(c):''}">
+    <span class="top"><span class="art" aria-hidden="true">${open?c.icon:'🔒'}</span><span class="grow"><span class="name">${c.name}</span><span class="small">+${short(gainOf(c))} в час</span></span></span>
+    <span class="foot"><span class="small">ур. ${lvlOf(c)}</span><span class="${open?'cost':'small'}">${open?COIN+' '+short(costOf(c)):reqText(c)}</span></span></button>`; }).join('')}</div>`;
+}
+function viewFriends(){
+  return `<h2>Позовите друзей</h2><p class="center small">Отправьте приглашение и сравните, чья купальня богаче.</p>
+  <div class="item"><span class="art">💌</span><span class="grow">Текст приглашения<br><span class="small" id="invite">Заходи в «Capy Onsen»! У меня уже ${short(S.total)} мандаринов и лига «${LEAGUES[league()][0]}». Обгонишь?</span></span></div>
+  <button class="cta" data-act="copy">Скопировать приглашение</button>
+  <p class="small center">Ссылку на игру добавьте из меню «Поделиться». Бонусы за друзей пока не начисляются: чтобы проверять, кто пришёл, нужен игровой сервер.</p>`;
+}
+function tasks(){
+  const lv = league(), cardLv = Object.values(S.cards).reduce((a,b)=>a+b,0);
+  return [
+    ['d_tap','Сегодня','👆','Сделайте 300 тапов',S.taps,300,2000],
+    ['d_up','Сегодня','📈','Улучшите 3 карты',S.ups,3,5000],
+    ['a_card','Достижения','🏗️','Наберите 10 уровней карт',cardLv,10,10000],
+    ['a_card2','Достижения','🏰','Наберите 50 уровней карт',cardLv,50,100000],
+    ['a_lake','Достижения','🌊','Дойдите до лиги «Озеро»',lv+1,4,25000],
+    ['a_streak','Достижения','🔥','Заходите 7 дней подряд',S.streak,7,50000]
+  ];
+}
+const socialTasks = () => SOCIALS.map(([id,name,what,pic]) => ['s_'+id,'Соцсети',pic,name,S.claimed['v_'+id]?1:0,1,SOCIAL_PRIZE]);
+/* партнёры вымышленные, условия выполняются внутри игры */
+function partnerTasks(){
+  const card = id => S.cards[id] || 0;
+  return [
+    ['p_tea','Чайный дом «Липа»','🍵','Чайная лавка: уровень 3',card('tea'),3,15000],
+    ['p_soap','Мыловарня «Пенка»','🧼','Фабрика мыла: уровень 2',card('soap'),2,20000],
+    ['p_radio','Радио «Кувшинка»','📻','Лягушачье радио: уровень 3',card('radio'),3,25000],
+    ['p_trip','Турбюро «Тихая вода»','🧭','Дойдите до лиги «Пруд»',league()+1,3,30000]
+  ];
+}
+const allTasks = () => [...tasks(), ...socialTasks(), ...adTasks(), ...partnerTasks()];
+const taskReady = t => !S.claimed[t[0]] && t[4] >= t[5];
+const claimBtn = id => { const t = allTasks().find(x => x[0]===id); return `<button class="go" data-act="claim" data-id="${id}" ${taskReady(t)?'':'disabled'}>${S.claimed[id]?'Готово':'Забрать'}</button>`; };
+function viewGameTasks(){
+  let group = '';
+  return `<button class="item" data-act="daily"><span class="art">🎁</span><span class="grow">Ежедневная награда<br><span class="small">${dailyReady()?'Можно забрать '+short(DAILY[dailyIndex()]):'Получена, следующая завтра'}</span></span><span class="go">Открыть</span></button>
+  ${tasks().map(t => { const [id,g,pic,name,have,need,prize] = t; const head = g!==group ? `<h2>${group=g}</h2>` : '';
+    return head+`<div class="item"><span class="art">${pic}</span><span class="grow">${name}<br><span class="small">${COIN} +${short(prize)}, готово ${Math.min(have,need)} из ${need}</span></span>${claimBtn(id)}</div>`; }).join('')}`;
+}
+function viewSocials(){
+  return SOCIALS.map(([id,name,what,pic]) => { const url = linkOf(id), key = 's_'+id;
+    const btn = S.claimed[key] || S.claimed['v_'+id] ? claimBtn(key)
+      : url ? `<a class="go" href="${esc(url)}" target="_blank" rel="noopener" data-act="visit" data-id="${id}">Перейти</a>`
+      : '<button class="go" disabled>Скоро</button>';
+    return `<div class="item"><span class="soc">${pic}</span><span class="grow">${name}<br><span class="small">${what}<br>${COIN} +${short(SOCIAL_PRIZE)}</span></span>${btn}</div>`; }).join('')
+    + (SOCIALS.every(x => linkOf(x[0])) ? '<p class="small center">Перейдите по ссылке, затем заберите награду.</p>' : '<p class="small center">Кнопки «Скоро» заработают, когда будут добавлены ссылки.</p>');
+}
+function viewPartners(){
+  return viewAds() + '<h2>Игровые партнёры</h2>' + partnerTasks().map(t => { const [id,name,pic,what,have,need,prize] = t;
+    return `<div class="item"><span class="art">${pic}</span><span class="grow">${name}<br><span class="small">${what}<br>${COIN} +${short(prize)}, готово ${Math.min(have,need)} из ${need}</span></span>${claimBtn(id)}</div>`; }).join('')
+    + '<p class="small center">Это примеры: партнёры вымышленные, а задания выполняются внутри игры.</p>';
+}
+const TASK_TABS = [['game','Игровые',viewGameTasks,tasks],['social','Соцсети',viewSocials,socialTasks],['partner','Партнёры',viewPartners,() => [...adTasks(),...partnerTasks()]]];
+function viewTasks(){
+  return `<h1>Задания</h1>${balance(true)}<div class="tabs" role="tablist">${TASK_TABS.map(([id,n,,list]) => `<button role="tab" aria-selected="${id===taskTab}" data-act="ttab" data-id="${id}">${n}${list().some(taskReady)?' <span style="color:var(--orange)" aria-label="есть награда">●</span>':''}</button>`).join('')}</div>
+  ${TASK_TABS.find(t => t[0]===taskTab)[2]()}`;
+}
+const SHOP = [
+ ['Бусты',[['⚡','Турбо-тап','×5 за тап на 20 секунд'],['♨️','Полный котёл','Дополнительное восстановление энергии'],['🤖','Банщик-автомат','Тапает, пока вас нет']]],
+ ['VIP',[['👑','VIP на месяц','Повышенный доход и особая рамка'],['💎','VIP навсегда','Все преимущества VIP без срока']]],
+ ['Улучшения',[['📈','Двойной доход','Удваивает доход в час на сутки'],['🕒','Долгий отдых','Доход без вас копится 12 часов']]]
+];
+function viewShop(){
+  return '<button class="item" data-act="wardrobe" style="margin-top:12px"><span class="art">👕</span><span class="grow">Гардероб<br><span class="small">Облики за мандарины</span></span><span class="go">Открыть</span></button>' + SHOP.map(([group,list]) => `<h2>${group}</h2>${list.map(([pic,name,what]) => `<div class="item"><span class="art">${pic}</span><span class="grow">${name}<br><span class="small">${what}</span></span><button class="go" disabled>Недоступно</button></div>`).join('')}`).join('')
+    + '<p class="small center">Товары пока недоступны.</p>';
+}
+function viewHistory(){
+  const when = t => new Date(t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  return `<div class="stats"><div class="stat"><span>Заработано</span><b>${short(S.total)}</b></div><div class="stat"><span>Потрачено</span><b>${short(S.spent)}</b></div><div class="stat"><span>В час</span><b>${short(perHour())}</b></div></div>
+  <h2>История операций</h2>${S.log.length ? S.log.map(x => `<div class="item"><span class="grow">${esc(x.label)}<br><span class="small">${when(x.t)}</span></span><b class="${x.v<0?'minus':'plus'}">${x.v<0?'−':'+'}${full(Math.abs(x.v))}</b></div>`).join('') : '<p class="small center">Здесь появятся награды и покупки. Тапы в историю не записываются.</p>'}`;
+}
+function viewWallet(){
+  return `<h1>Кошелёк</h1><div class="purse"><div class="small">Ваш баланс</div>${balance()}<div class="small">мандаринов</div></div>
+  <div class="two"><button class="cta soft" data-act="withdraw">⬆️ Вывод</button><button class="cta" data-act="ton">Подключить TON-кошелёк</button></div>
+  <div class="tabs" role="tablist">${[['shop','Магазин'],['history','История']].map(([id,n]) => `<button role="tab" aria-selected="${id===walletTab}" data-act="wtab" data-id="${id}">${n}</button>`).join('')}</div>
+  ${walletTab==='shop' ? viewShop() : viewHistory()}
+  <p class="small center">Мандарины существуют только в игре. Это не деньги и не криптовалюта.</p>`;
+}
+const openWithdraw = () => sheet('<div class="big">⏳</div><h1>Вывод недоступен</h1><p class="center">Мандарины нельзя вывести или обменять на деньги.</p><button class="cta" data-act="close">Понятно</button>');
+const openTon = () => sheet('<div class="big">🔌</div><h1>TON-кошелёк пока недоступен</h1><p class="center">Подключение ещё не работает.</p><p class="center small">Игра не просит сид-фразу и приватные ключи. Никому их не сообщайте.</p><button class="cta" data-act="close">Понятно</button>');
+
+/* ---------- реклама партнёров: добавляет только владелец (проверяет сервер) ---------- */
+let ads = [], adsWatching = false;
+const safeUrl = u => { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } };
+function watchAds(db){
+  if (adsWatching) return;
+  adsWatching = true;
+  db.collection('ads').limit(50).onSnapshot(snap => {
+    ads = snap.docs.map(d => { const x = d.data(); return {id:d.id, title:String(x.title||'').slice(0,60), url:safeUrl(x.url), reward:Number.isInteger(x.reward) && x.reward > 0 ? Math.min(x.reward,1e9) : 0, kind:x.kind==='sub'?'sub':'link', at:Number(x.at)||0}; })
+      .filter(x => x.title && x.url && x.reward).sort((p,q) => q.at-p.at);
+    render();
+  }, () => { adsWatching = false; });
+}
+const adTasks = () => ads.map(x => ['ad_'+x.id,'Реклама','📣',x.title,S.claimed['v_ad_'+x.id]?1:0,1,x.reward]);
+function viewAds(){
+  const list = ads.map(x => { const key = 'ad_'+x.id;
+    const btn = S.claimed[key] || S.claimed['v_'+key] ? claimBtn(key) : `<a class="go" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" data-act="visit" data-id="${esc(key)}">Перейти</a>`;
+    return `<div class="item"><span class="art">📣</span><span class="grow"><span class="tag">Реклама</span><br>${esc(x.title)}<br><span class="small">${x.kind==='sub'?'Перейдите и подпишитесь':'Перейдите по ссылке'}<br>${esc(new URL(x.url).hostname)}<br>${COIN} +${full(x.reward)}</span>${isAdmin?`<br><button class="link" data-act="adDrop" data-id="${esc(x.id)}">Удалить рекламу</button>`:''}</span>${btn}</div>`; }).join('');
+  return (isAdmin ? '<button class="cta" data-act="adNew" style="margin:0 0 10px">+ Добавить рекламу</button>' : '') + list;
+}
+function openAdForm(){
+  if (!isAdmin) return;
+  sheet(`<h1>Новая реклама</h1><h2><label for="adTitle">Название</label></h2><input type="text" id="adTitle" maxlength="60" placeholder="Например, наш канал">
+  <h2><label for="adUrl">Ссылка</label></h2><input type="url" id="adUrl" maxlength="500" placeholder="https://">
+  <h2><label for="adKind">Что сделать игроку</label></h2><select id="adKind"><option value="link">Перейти по ссылке</option><option value="sub">Перейти и подписаться</option></select>
+  <h2><label for="adReward">Награда в мандаринах</label></h2><input type="number" id="adReward" inputmode="numeric" min="1" step="1" value="5000">
+  <button class="cta" data-act="adSave">Опубликовать</button><p class="small center">Награда выдаётся после перехода по ссылке. Подписку игра проверить не может.</p>`,'ad');
+}
+let adBusy = false;
+async function saveAd(){
+  if (!isAdmin || adBusy) return;
+  const title = $('#adTitle').value.trim(), url = safeUrl($('#adUrl').value.trim()), reward = Number($('#adReward').value), kind = $('#adKind').value;
+  if (!title) return toast('Введите название');
+  if (!url) return toast('Ссылка должна начинаться с https://');
+  if (!Number.isInteger(reward) || reward < 1 || reward > 1e9) return toast('Награда: целое число от 1');
+  adBusy = true;
+  try { await store.collection('ads').add({title, url, reward, kind, at:Date.now()}); closeSheet(); toast('Реклама опубликована'); }
+  catch { toast('Не удалось опубликовать. Попробуйте ещё раз'); }
+  adBusy = false;
+}
+async function dropAd(id){
+  if (!isAdmin) return;
+  try { await store.doc('ads/'+id).delete(); closeSheet(); toast('Реклама удалена'); }
+  catch { toast('Не удалось удалить. Попробуйте ещё раз'); }
+}
+const seasonPoints = () => Math.floor(perHour()/100) + S.done*50 + league()*500 + S.streak*20;
+function viewSeason(){
+  return `<div class="big">🏆</div><h1>Первый сезон</h1><p class="center">Ваши очки сезона</p><div class="balance">${full(seasonPoints())}</div>
+  <p class="center small">Это игровые очки. Они не являются криптовалютой, и обменять их на деньги нельзя.</p><h2>Откуда берутся очки</h2>
+  <div class="item"><span class="art">📈</span><span class="grow">Доход в час<br><span class="small">1 очко за каждые 100 мандаринов</span></span><b>${full(Math.floor(perHour()/100))}</b></div>
+  <div class="item"><span class="art">🌊</span><span class="grow">Лиги<br><span class="small">500 очков за каждую новую</span></span><b>${full(league()*500)}</b></div>
+  <div class="item"><span class="art">✅</span><span class="grow">Задания<br><span class="small">50 очков за выполненное</span></span><b>${full(S.done*50)}</b></div>
+  <div class="item"><span class="art">🔥</span><span class="grow">Серия входов<br><span class="small">20 очков за день</span></span><b>${S.streak*20}</b></div>`;
+}
+function render(){
+  const m = $('#main'), keep = m.dataset.tab === tab ? m.scrollTop : 0;
+  m.innerHTML = {home:viewHome,biz:viewBiz,clan:viewClanTab,tasks:viewTasks,wallet:viewWallet,season:viewSeason}[tab]();
+  if (tab==='home' && m.dataset.tab !== tab) m.firstElementChild.classList.add('enter');
+  m.dataset.tab = tab; m.scrollTop = keep;
+  $('#nav').innerHTML = NAV.map(([id,i,n]) => `<button data-act="nav" data-id="${id}" ${id===tab?'aria-current="page"':''} class="${id==='tasks'&&(dailyReady()||allTasks().some(taskReady))?'hot':''}"><i aria-hidden="true">${i}</i>${n}</button>`).join('');
+  $('#pname').textContent = S.name; $('#ava').innerHTML = faceSvg();
+  if (tab==='home') { drawCapy(); bindPool(); }
+  paint();
+}
+function drawCapy(){ const p = $('#pool'); if (p) { p.classList.add('alive'); p.innerHTML = capy(league(), S.spring); } }
+function paint(){
+  const i = league(), next = LEAGUES[i+1];
+  $('#sTap').innerHTML = COIN+' +'+perTap();
+  $('#sNext').textContent = next ? short(Math.ceil(next[1]-S.total)) : 'Макс.';
+  $('#sHour').innerHTML = COIN+' '+short(perHour());
+  document.querySelectorAll('.jsBal').forEach(e => e.textContent = full(S.coins));
+  document.querySelectorAll('.jsTimer').forEach(e => e.textContent = untilMidnight());
+  document.querySelectorAll('.card[data-cost]').forEach(e => e.classList.toggle('poor', e.dataset.cost !== '' && S.coins < +e.dataset.cost));
+  if ($('#en')) $('#en').textContent = Math.floor(S.energy)+' / '+maxEnergy();
+  if ($('#lname')) { $('#lname').textContent = LEAGUES[i][0]+' ›'; $('#lnum').textContent = 'Уровень '+(i+1)+'/'+LEAGUES.length; }
+  if ($('#lbar')) $('#lbar').style.width = (next ? Math.min(100,(S.total-LEAGUES[i][1])/(next[1]-LEAGUES[i][1])*100) : 100)+'%';
+  const buy = $('#buy'); if (buy) buy.disabled = S.coins < +buy.dataset.cost;
+}
+
+/* ---------- тап и шифр ---------- */
+const buzz = ms => { if (S.vibro) try { navigator.vibrate?.(ms); } catch {} };
+const pretty = s => s.replace(/\./g,'•').replace(/-/g,'—');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let happyTimer;
+function celebrate(x,y){
+  if (calm.matches) return;
+  const p = $('#pool');
+  if (p) { p.classList.add('happy'); clearTimeout(happyTimer); happyTimer = setTimeout(() => p.classList.remove('happy'), 600); }
+  $('.balance')?.animate?.([{transform:'scale(1.09)'},{transform:'scale(1)'}], {duration:180});
+  if (document.querySelectorAll('.fx').length > 30) return;
+  const spawn = (kind,dx,dy) => { const e = document.createElement('span'); e.className = 'fx '+kind; e.style.left = x+'px'; e.style.top = y+'px';
+    if (dx !== undefined) { e.style.setProperty('--dx',dx+'px'); e.style.setProperty('--dy',dy+'px'); }
+    document.body.append(e); setTimeout(() => e.remove(), 700); };
+  spawn('ring');
+  for (let i=0;i<4;i++) { const angle = Math.random()*Math.PI*2, far = 45+Math.random()*50; spawn('drop', Math.cos(angle)*far, Math.sin(angle)*far); }
+}
+function tapAt(x,y){
+  const n = perTap();
+  if (S.energy < n) { toast('Энергия кончилась. Подождите или возьмите ускорение'); return; }
+  S.energy -= n; S.taps++; earn(n); touched(); buzz(8);
+  const f = document.createElement('span'); f.className = 'float'; f.textContent = '+'+n;
+  f.style.left = (x-14)+'px'; f.style.top = (y-30)+'px'; document.body.append(f); setTimeout(() => f.remove(), 800);
+  celebrate(x,y); paint();
+}
+function bindPool(){
+  const p = $('#pool'); let down = 0;
+  const release = () => { p.classList.remove('press'); if (cipherOn && down) pushSignal(performance.now()-down < 280 ? '.' : '-'); down = 0; };
+  const press = () => { p.classList.add('press'); if (cipherOn) { down = performance.now(); clearTimeout(signalTimer); } };
+  p.addEventListener('pointerdown', e => { e.preventDefault(); p.setPointerCapture?.(e.pointerId); press(); if (!cipherOn) tapAt(e.clientX,e.clientY); });
+  p.addEventListener('pointerup', release);
+  p.addEventListener('pointercancel', () => { p.classList.remove('press'); down = 0; if (signal) signalTimer = setTimeout(checkLetter, 1200); });
+  p.addEventListener('contextmenu', e => e.preventDefault());
+  p.addEventListener('keydown', e => { if ((e.key===' '||e.key==='Enter') && !e.repeat) { e.preventDefault(); press(); if (!cipherOn) { const r = p.getBoundingClientRect(); tapAt(r.x+r.width/2, r.y+r.height/2); } } });
+  p.addEventListener('keyup', e => { if (e.key===' '||e.key==='Enter') { e.preventDefault(); release(); } });
+}
+function pushSignal(ch){
+  buzz(ch==='.'?10:35);
+  signal += ch; $('#signal').textContent = pretty(signal);
+  clearTimeout(signalTimer); signalTimer = setTimeout(checkLetter, 1200);
+}
+function checkLetter(){
+  if (!cipherOn || !signal) return;
+  const word = wordToday(), ok = MORSE[word[S.cipherPos]] === signal;
+  signal = '';
+  if (ok) {
+    S.cipherPos++; touched();
+    if (S.cipherPos >= word.length) {
+      S.cipherDone = true; S.claimed['c_'+S.day] = true; cipherOn = false; cipherHelp = false; earn(CIPHER_PRIZE); note('Шифр дня', CIPHER_PRIZE);
+      sheet(`<div class="big">🕵️</div><h1>Шифр разгадан: ${word}</h1><p class="center">${COIN} +${full(CIPHER_PRIZE)}</p><button class="cta" data-act="close">Отлично</button>`);
+    }
+    render();
+  } else { render(); toast('Сигнал не совпал. Повторите букву'); $('#pool')?.classList.add('shake'); }
+}
+
+/* ---------- окна ---------- */
+let sheetKind = null;
+function sheet(html, kind){
+  sheetKind = kind || null;
+  $('#sheet').innerHTML = '<button class="x" data-act="close" aria-label="Закрыть">✕</button>'+html;
+  $('#veil').hidden = false; paint();
+}
+function closeSheet(){ $('#veil').hidden = true; $('#sheet').innerHTML = ''; sheetKind = null; }
+let toastTimer;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2400); }
+
+function openCard(c){
+  if (!unlocked(c)) return toast('Нужно: '+reqText(c));
+  if (lvlOf(c) >= 50) return toast('Карта прокачана до максимума');
+  sheet(`<div class="big">${c.icon}</div><h1>${c.name}</h1><p class="center">Уровень ${lvlOf(c)} → ${lvlOf(c)+1}<br>Доход в час: <b>+${full(gainOf(c))}</b></p>
+  <div class="balance mini">${COIN} ${full(costOf(c))}</div><button class="cta" id="buy" data-act="buy" data-id="${c.id}" data-cost="${costOf(c)}">Улучшить</button>`);
+}
+function buy(c){
+  const cost = costOf(c);
+  if (!unlocked(c) || S.coins < cost) return;
+  S.coins -= cost; S.spent += cost; note('Карта: '+c.name, -cost); S.cards[c.id] = lvlOf(c)+1; S.ups++; touched(); buzz(20); closeSheet();
+  if (!S.comboDone && !S.combo.includes(c.id) && comboToday().includes(c.id)) {
+    S.combo.push(c.id);
+    if (S.combo.length === 3) { S.comboDone = true; S.claimed['m_'+S.day] = true; earn(COMBO_PRIZE); note('Комбо дня', COMBO_PRIZE); sheet(`<div class="big">🧙</div><h1>Комбо собрано!</h1><p class="center">${COIN} +${full(COMBO_PRIZE)}</p><button class="cta" data-act="close">Забрать</button>`); }
+    else sheet(`<div class="big">🧩</div><h1>Карта из комбо!</h1><p class="center">Найдено ${S.combo.length} из 3. Не останавливайтесь.</p><button class="cta" data-act="close">Дальше</button>`);
+  } else toast(c.name+': уровень '+lvlOf(c));
+  render(); flushCloud(true);
+}
+function openCombo(){
+  const target = comboToday();
+  if (!target.length) return sheet('<h1>Комбо этого сезона закончились</h1><button class="cta" data-act="close">Понятно</button>');
+  const slots = [0,1,2].map(n => { const c = BY[S.combo[n]]; return c ? `<div class="slot ok"><span style="font-size:26px">${c.icon}</span>${c.name}</div>` : '<div class="slot"><span style="font-size:26px">❔</span>Скрыта</div>'; }).join('');
+  const hint = S.comboHint ? '<p class="center small">Ещё не найдены карты из разделов: '+target.filter(id => !S.combo.includes(id)).map(id => CATS.find(x => x[0]===BY[id].cat)[1]).join(', ')+'.</p>' : '<button class="item" data-act="hint"><span class="art">💡</span><span class="grow">Показать разделы скрытых карт</span></button>';
+  sheet(`<h1>Комбо дня</h1><p class="center small">Улучшите 3 тайные карты и получите ${short(COMBO_PRIZE)}. Это карты, открытые с самого начала. Новый набор через <span class="jsTimer">${untilMidnight()}</span>.</p>
+  <div class="slots">${slots}</div>${S.comboDone?'<p class="center">Сегодняшний приз уже ваш.</p>':hint+'<button class="cta" data-act="gobiz">К картам</button>'}`);
+}
+function openDaily(){
+  const idx = dailyIndex(), ready = dailyReady(), done = ready ? idx : (S.streak-1)%DAILY.length+1;
+  sheet(`<h1>Ежедневная награда</h1><p class="center small">Пропустите день, и серия начнётся заново.</p>
+  <div class="days">${DAILY.map((v,n) => `<div class="day ${n<done?'done':''} ${ready&&n===idx?'now':''}">День ${n+1}<b>${short(v)}</b></div>`).join('')}</div>
+  <button class="cta" data-act="takeDaily" ${ready?'':'disabled'}>${ready?'Забрать '+short(DAILY[idx]):'Возвращайтесь завтра'}</button>`);
+}
+function openBoost(){
+  const mc = 1000*Math.pow(2,S.multi), lc = 1000*Math.pow(2,S.limit), left = 6-S.refills;
+  const row = (act,icon,name,sub,off) => `<button class="item" data-act="${act}" ${off?'disabled':''} style="${off?'opacity:.55':''}"><span class="art">${icon}</span><span class="grow">${name}<br><span class="small">${sub}</span></span><span aria-hidden="true">›</span></button>`;
+  sheet(`<h1>Ускорение</h1>${balance(true)}<h2>Бесплатно каждый день</h2>${row('refill','♨️','Горячий пар: полная энергия','Осталось '+left+' из 6',left<=0)}
+  <h2>Улучшения</h2>${row('multi','👆','Сильные лапки: +1 за тап','Ур. '+S.multi+' · '+COIN+' '+short(mc),S.coins<mc)}${row('limit','🔋','Большой чайник: +500 энергии','Ур. '+S.limit+' · '+COIN+' '+short(lc),S.coins<lc)}`,'boost');
+}
+function openLeague(){
+  const name = LEAGUES[viewLeague][0], min = LEAGUES[viewLeague][1], max = LEAGUES[viewLeague+1]?.[1] ?? min*5;
+  const bots = ['Бот Пузырёк','Бот Мочалка','Бот Тазик','Бот Шайка'].map((n,i) => ({n, v: Math.round(min + (max-min)*(0.85 - i*0.22)*(0.8+(hash(n+viewLeague)%20)/100))}));
+  if (viewLeague === league()) bots.push({n:S.name+' (вы)', v:Math.floor(S.total), me:true});
+  bots.sort((a,b) => b.v-a.v);
+  sheet(`<h1>${name}</h1><p class="center small">от ${short(min)} заработанных мандаринов</p>
+  <div class="row" style="justify-content:space-between"><button class="pill" data-act="lg" data-id="-1" aria-label="Предыдущая лига">‹</button><span style="width:110px">${capy(viewLeague,S.spring,'clip2')}</span><button class="pill" data-act="lg" data-id="1" aria-label="Следующая лига">›</button></div>
+  <h2>Рейтинг</h2>${bots.map((b,i) => `<div class="item${b.me?' sel':''}"><span class="art">${b.me?'😌':'🤖'}</span><span class="grow">${esc(b.n)}<br><span class="small">${COIN} ${full(b.v)}</span></span><b>${i+1}</b></div>`).join('')}
+  <p class="small center">Соперники с пометкой «Бот» управляются игрой.</p>`);
+}
+function openSettings(){
+  sheet(`<h1>Профиль</h1><div class="item"><span class="art">👤</span><span class="grow">${esc(S.name)}<br><span class="small">${telegramName()&&!S.renamed?'Имя получено из Telegram':'Ваш ник в игре'}</span></span></div>
+  <button class="cta" data-act="nickBuy">${S.nickPasses>0?'✏️ Ввести новый ник (оплачено)':'✏️ Сменить ник за '+NICK_STARS+' ⭐'}</button>
+  <h2>Ваш источник</h2>${SPRINGS.map(s => `<button class="item${S.spring===s[0]?' sel':''}" data-act="spring" data-id="${s[0]}"><span class="art">${s[4]}</span><span class="grow">${s[1]}</span></button>`).join('')}
+  <button class="item" data-act="vibro"><span class="art">📳</span><span class="grow">Вибрация</span><b>${S.vibro?'Вкл.':'Выкл.'}</b></button>
+  <button class="item" data-act="reset"><span class="art">🗑️</span><span class="grow" style="color:var(--bad)">Начать заново</span></button>
+  <button class="cta" data-act="close">Готово</button>`,'settings');
+}
+
+/* ---------- панель администратора (доступ проверяет сервер: только владелец) ---------- */
+let players = null, adminError = '', adminWatching = false, picked = null;
+const num = v => Number.isFinite(v) && v >= 0 ? v : 0;
+function watchPlayers(){
+  if (adminWatching || !store) return;
+  adminWatching = true; adminError = '';
+  const slow = setTimeout(() => { adminError = 'Список пока не загрузился. Проверьте интернет.'; paintAdmin(); }, 10000);
+  store.collection('players').limit(500).onSnapshot(snap => {
+    if (!snap.metadata.fromCache) { clearTimeout(slow); adminError = ''; }
+    players = snap.docs.map(d => { const x = d.data(); return {id:d.id, name:String(x.name||'Без имени').slice(0,40), coins:num(x.coins), total:num(x.total), level:num(x.level), grantN:num(x.grantN), at:num(x.at)}; }).sort((a,b) => b.coins-a.coins);
+    paintAdmin();
+  }, () => { clearTimeout(slow); adminWatching = false; adminError = 'Не удалось загрузить игроков. Откройте панель ещё раз.'; paintAdmin(); });
+}
+function paintAdmin(){
+  if (sheetKind === 'admin') {
+    const q = ($('#find')?.value || '').trim().toLowerCase();
+    const found = (players||[]).filter(x => x.name.toLowerCase().includes(q));
+    $('#acount').textContent = players ? 'Игроков: '+players.length+' · всего мандаринов: '+full(players.reduce((a,x) => a+x.coins,0)) : '';
+    $('#alist').innerHTML = (adminError ? `<p class="center">${adminError}</p>` : '') + (players ? found.map(x => `<button class="item" data-act="player" data-id="${esc(x.id)}"><span class="art">😌</span><span class="grow">${esc(x.name)}${x.id===myId?' (вы)':''}<br><span class="small">Уровень ${x.level}</span></span><b>${COIN} ${short(x.coins)}</b></button>`).join('') || '<p class="center small">Никого не найдено.</p>' : (adminError ? '' : '<p class="center small">Загружаем игроков…</p>'));
+  }
+  if (sheetKind === 'player') {
+    const x = players?.find(v => v.id === picked);
+    if (x) $('#pinfo').innerHTML = `${COIN} <b>${full(x.coins)}</b><br><span class="small">Заработано всего ${full(x.total)} · уровень ${x.level}<br>Данные от ${new Date(x.at).toLocaleString('ru-RU')}</span>`;
+  }
+}
+function openAdmin(){
+  if (!isAdmin) return;
+  sheet(`<h1>Панель администратора</h1><p class="center small" id="acount"></p><input type="search" id="find" placeholder="Поиск по имени" aria-label="Поиск игрока по имени"><div id="alist" style="margin-top:10px"></div>
+  <p class="small center">Здесь видны игроки, чьи данные дошли до общей базы. Игроки без права записи в этот список не попадают.</p>`,'admin');
+  watchPlayers(); paintAdmin();
+}
+function openPlayer(id){
+  const x = players?.find(v => v.id === id);
+  if (!isAdmin || !x) return;
+  picked = id;
+  sheet(`<h1>${esc(x.name)}</h1><p class="center" id="pinfo"></p><h2><label for="amount">Сумма</label></h2><input type="number" id="amount" inputmode="numeric" min="0" step="1" placeholder="Например, 10000">
+  <div class="three"><button class="cta" data-act="grant" data-id="add">Добавить</button><button class="cta" data-act="grant" data-id="sub">Списать</button><button class="cta" data-act="grant" data-id="set">Установить</button></div>
+  <p class="small center">Баланс изменится, когда игра этого игрока получит команду. Если он не в сети, это случится при следующем входе.</p><button class="item" data-act="admin"><span class="grow">‹ Все игроки</span></button>`,'player');
+  paintAdmin();
+}
+let granting = false;
+async function grant(kind){
+  const raw = $('#amount').value.trim(), v = Number(raw);
+  if (!isAdmin || granting) return;
+  if (!raw || !Number.isInteger(v) || v < 0 || v > 1e12 || (kind!=='set' && v === 0)) return toast('Введите целое число');
+  granting = true; const target = picked;
+  try {
+    const ref = store.doc('grants/'+target), snap = await ref.get();
+    const list = snap.exists && Array.isArray(snap.data().list) ? [...snap.data().list] : [];
+    const n = Math.max(Date.now(), ...list.map(g => (g.n||0)+1));
+    list.push({n, type: kind==='set'?'set':'add', v: kind==='sub'?-v:v});
+    await ref.set({list: list.slice(-30)});
+    if ($('#amount')) $('#amount').value = '';
+    toast('Команда отправлена');
+  } catch { toast('Не удалось отправить. Попробуйте ещё раз'); }
+  granting = false;
+}
+
+/* ---------- гардероб ---------- */
+let trying = 'base';
+function openWardrobe(){
+  sheet(`<h1>Гардероб</h1>${balance(true)}<div class="mirror">${capy(league(), S.spring, 'clipW', trying)}</div>
+  ${SKINS.map(([id,name,price]) => { const own = id==='base' || S.skins[id];
+    const btn = S.skin===id ? '<button class="go" disabled>Надето</button>' : own ? `<button class="go" data-act="wearSkin" data-id="${id}">Надеть</button>` : `<button class="go" data-act="buySkin" data-id="${id}" ${S.coins<price?'disabled':''}>Купить</button>`;
+    return `<div class="item${trying===id?' sel':''}"><button class="thumb" data-act="trySkin" data-id="${id}" aria-label="Примерить: ${name}">${capy(league(), S.spring, 'clipT'+id, id)}</button><span class="grow">${name}<br><span class="small">${own?(id==='base'?'Всегда ваш':'Куплен'):COIN+' '+full(price)}</span></span>${btn}</div>`; }).join('')}
+  <p class="small center">Нажмите на картинку, чтобы примерить. Облики покупаются только за мандарины.</p>`,'wardrobe');
+}
+function wearSkin(id){
+  if (id!=='base' && !S.skins[id]) return;
+  S.skin = trying = id; touched(); render(); openWardrobe(); flushCloud(true);
+}
+function buySkin(id){
+  const k = SKINS.find(x => x[0]===id);
+  if (!k || S.skins[id] || S.coins < k[2]) return;
+  S.coins -= k[2]; S.spent += k[2]; S.skins[id] = true; note('Облик: '+k[1], -k[2]); toast('Облик куплен'); wearSkin(id);
+}
+
+/* ---------- кланы ---------- */
+let members = [], membersWatching = false, memberRef = null;
+function watchMembers(db){
+  if (membersWatching) return;
+  membersWatching = true;
+  db.collection('members').limit(1000).onSnapshot(snap => {
+    members = snap.docs.map(d => { const x = d.data(); return {id:d.id, clan:String(x.clan||''), name:String(x.name||'Без имени').slice(0,40), score:Number.isFinite(x.score)&&x.score>0?Math.floor(x.score):0}; });
+    if (tab==='clan') render();
+  }, () => { membersWatching = false; });
+}
+const myScore = () => Math.floor(S.clanPower);
+/* свои данные берём из игры, чужие из общей базы */
+function roster(clan){
+  const list = members.filter(m => m.clan===clan && m.id!==myId);
+  if (S.clan===clan) list.push({id:myId, name:S.name, score:myScore(), me:true});
+  return list.sort((a,b) => b.score-a.score);
+}
+const clanTotal = clan => roster(clan).reduce((sum,m) => sum+m.score, 0);
+const clanLeague = total => CLAN_LEAGUES.reduce((n,l,i) => total >= l[2] ? i : n, 0);
+function clanRow([id,name,pic]){
+  const total = clanTotal(id), l = CLAN_LEAGUES[clanLeague(total)];
+  return `<div class="item${S.clan===id?' sel':''}"><span class="art">${pic}</span><span class="grow">${name}<br><span class="small">${l[1]} ${l[0]} лига · участников: ${roster(id).length}<br>${COIN} ${full(total)}</span></span>${S.clan===id?'<span class="small">Ваш</span>':S.clan?'':`<button class="go" data-act="join" data-id="${id}">Вступить</button>`}</div>`;
+}
+const ranked = () => [...CLANS].sort((a,b) => clanTotal(b[0])-clanTotal(a[0]));
+function viewMyClan(){
+  const mine = CLANS.find(c => c[0]===S.clan);
+  if (!mine) return '<p class="center small">Вступите в клан и продвигайте его вместе: добавляйте мандарины в силу клана.</p>' + ranked().map(clanRow).join('');
+  const total = clanTotal(S.clan), i = clanLeague(total), l = CLAN_LEAGUES[i], next = CLAN_LEAGUES[i+1], list = roster(S.clan);
+  const part = next ? Math.min(100,(total-l[2])/(next[2]-l[2])*100) : 100;
+  return `<div class="purse"><div class="big">${mine[2]}</div><b>${mine[1]}</b><div class="small">${l[1]} ${l[0]} лига</div><div class="small">Сила клана</div><div class="balance mini">${COIN} ${full(total)}</div>
+  <div class="bar"><i style="display:block;width:${part}%"></i></div><div class="small">${next?'До лиги «'+next[0]+'»: '+full(next[2]-total):'Высшая лига'}</div></div>
+  <div class="item" style="margin-top:8px"><span class="grow">Ваш вклад</span><b>${COIN} ${full(myScore())}</b></div>
+  <button class="cta" data-act="boostClan" style="margin:0">⚔️ Добавить силу</button>
+  <h2>Участники: ${list.length}</h2>${list.slice(0,50).map((m,n) => `<div class="item${m.me?' sel':''}"><b>${n+1}</b><span class="grow">${esc(m.name)}${m.me?' (вы)':''}</span><b>${COIN} ${short(m.score)}</b></div>`).join('')}
+  <button class="cta soft" data-act="leaveAsk">Покинуть клан</button>`;
+}
+function viewClanLeagues(){
+  const total = S.clan ? clanTotal(S.clan) : 0;
+  return CLAN_LEAGUES.map(([name,pic,min,prize],i) => {
+    const here = ranked().filter(c => clanLeague(clanTotal(c[0]))===i);
+    const key = 'cl_'+i, ready = S.clan && total >= min && myScore() >= 1000 && !S.claimed[key];
+    const reward = prize ? `<div class="item"><span class="grow">Награда участнику<br><span class="small">${COIN} +${full(prize)} · нужен вклад от 1 000</span></span><button class="go" data-act="clanPrize" data-id="${i}" ${ready?'':'disabled'}>${S.claimed[key]?'Готово':'Забрать'}</button></div>` : '';
+    return `<h2>${pic} ${name} лига <span class="small">сила от ${short(min)}</span></h2>${here.map(clanRow).join('') || '<p class="small">Здесь пока нет кланов.</p>'}${reward}`;
+  }).join('');
+}
+const CLAN_TABS = [['clan','Мой клан',viewMyClan],['leagues','Лиги',viewClanLeagues],['friends','Друзья',viewFriends]];
+function viewClanTab(){
+  return `<h1>Клан</h1><div class="tabs" role="tablist">${CLAN_TABS.map(([id,n]) => `<button role="tab" aria-selected="${id===clanTab}" data-act="ctab" data-id="${id}">${n}</button>`).join('')}</div>${CLAN_TABS.find(t => t[0]===clanTab)[2]()}`;
+}
+function openClanBoost(){
+  if (!S.clan) return;
+  sheet(`<h1>Добавить силу</h1><p class="center small">Ваш баланс</p>${balance(true)}
+  <h2><label for="power">Сколько мандаринов добавить</label></h2><input type="number" id="power" inputmode="numeric" min="1" step="1" placeholder="Любое количество">
+  <div class="three">${[['1000','1K'],['10000','10K'],['all','Всё']].map(([v,n]) => `<button class="cta soft" data-act="fill" data-id="${v}">${n}</button>`).join('')}</div>
+  <button class="cta" data-act="addPower">Добавить в клан</button>
+  <p class="small center">1 мандарин = 1 сила. Мандарины списываются с баланса и не возвращаются.</p>`,'power');
+}
+function addPower(){
+  const raw = $('#power').value.trim(), v = Number(raw);
+  if (!S.clan) return;
+  if (!raw || !Number.isInteger(v) || v < 1) return toast('Введите целое число от 1');
+  if (v > Math.floor(S.coins)) return toast('Недостаточно мандаринов');
+  S.coins -= v; S.spent += v; S.clanPower += v; note('Сила клана', -v); touched(); buzz(20);
+  closeSheet(); render(); toast('Сила клана +'+full(v)); flushCloud(true);
+}
+function joinClan(id){
+  if (S.clan || !CLANS.some(c => c[0]===id)) return;
+  S.clan = id; S.clanPower = 0; touched(); render(); toast('Вы в клане'); flushCloud(true);
+}
+function leaveClan(){ S.clan = ''; S.clanPower = 0; touched(); closeSheet(); render(); flushCloud(true); }
+function clanPrize(i){
+  const l = CLAN_LEAGUES[+i], key = 'cl_'+i;
+  if (!l || !l[3] || !S.clan || S.claimed[key] || clanTotal(S.clan) < l[2] || myScore() < 1000) return;
+  S.claimed[key] = true; earn(l[3]); note('Клан: '+l[0]+' лига', l[3]); touched(); render(); toast('Получено '+full(l[3])); flushCloud(true);
+}
+
+/* ---------- действия ---------- */
+const ACT = {
+  wardrobe: () => { trying = S.skin; openWardrobe(); },
+  trySkin: id => { trying = id; openWardrobe(); $('#sheet').scrollTop = 0; },
+  wearSkin, buySkin,
+  ctab: id => { clanTab = id; render(); $('#main').scrollTop = 0; },
+  join: joinClan, leaveYes: leaveClan, clanPrize,
+  boostClan: openClanBoost, addPower,
+  fill: v => { $('#power').value = v==='all' ? Math.floor(S.coins) : v; },
+  leaveAsk: () => sheet('<h1>Покинуть клан?</h1><p class="center">Ваш вклад в этот клан обнулится. Потраченные мандарины не вернутся.</p><button class="cta" data-act="leaveYes" style="background:var(--bad)">Покинуть</button><button class="cta" data-act="close">Остаться</button>'),
+  wtab: id => { walletTab = id; render(); },
+  withdraw: openWithdraw, ton: openTon,
+  adNew: openAdForm, adSave: saveAd, adYes: dropAd,
+  adDrop: id => sheet(`<h1>Удалить рекламу?</h1><p class="center">Она исчезнет у всех игроков.</p><button class="cta" data-act="adYes" data-id="${esc(id)}" style="background:var(--bad)">Удалить</button><button class="cta" data-act="close">Отмена</button>`),
+  admin: openAdmin, player: openPlayer, grant,
+  nav: id => { tab = id; cipherOn = false; signal = ''; render(); },
+  cat: id => { cat = id; render(); },
+  close: () => { if (sheetKind === 'nick') return; closeSheet(); render(); askName(); },
+  saveNick, nickBuy: openNickBuy, nickPay: payNick, renameSave: saveRename,
+  daily: openDaily, combo: openCombo, boost: openBoost, settings: openSettings,
+  cipher: () => { if (!wordToday()) return toast('Шифры этого сезона закончились'); if (S.cipherDone) return toast('Новый шифр через '+untilMidnight()); cipherOn = !cipherOn; signal = ''; cipherHelp = false; render(); if (cipherOn) toast('Передайте слово: коротко точка, долго тире'); },
+  help: () => { cipherHelp = true; render(); },
+  league: () => { viewLeague = league(); openLeague(); },
+  lg: id => { viewLeague = (viewLeague + +id + LEAGUES.length) % LEAGUES.length; openLeague(); },
+  card: id => openCard(BY[id]),
+  buy: id => buy(BY[id]),
+  hint: () => { S.comboHint = true; touched(); openCombo(); },
+  gobiz: () => { closeSheet(); ACT.nav('biz'); },
+  takeDaily: () => { if (!dailyReady()) return; const i = dailyIndex(); S.streak = S.lastClaim === yesterday() ? S.streak+1 : 1; S.lastClaim = dayKey(); earn(DAILY[i]); note('Ежедневная награда', DAILY[i]); touched(); toast('Получено '+full(DAILY[i])); openDaily(); render(); flushCloud(true); },
+  ttab: id => { taskTab = id; render(); $('#main').scrollTop = 0; },
+  visit: id => { S.claimed['v_'+id] = true; touched(); setTimeout(render, 300); },
+  claim: id => { const t = allTasks().find(x => x[0]===id); if (!t || !taskReady(t)) return; S.claimed[id] = true; S.done++; earn(t[6]); note(t[3], t[6]); touched(); toast('Получено '+full(t[6])); render(); flushCloud(true); },
+  refill: () => { if (S.refills >= 6) return; if (S.energy >= maxEnergy()) return toast('Энергия уже полная'); S.refills++; S.energy = maxEnergy(); touched(); closeSheet(); render(); toast('Энергия восстановлена'); },
+  multi: () => upgrade('multi'), limit: () => upgrade('limit'),
+  spring: id => { S.spring = id; touched(); render(); openSettings(); },
+  vibro: () => { S.vibro = !S.vibro; touched(); openSettings(); },
+  reset: () => sheet('<h1>Стереть весь прогресс?</h1><p class="center">Мандарины, карты и серия входов пропадут навсегда.</p><button class="cta" data-act="wipe" style="background:var(--bad)">Стереть и начать заново</button><button class="cta" data-act="settings">Отмена</button>'),
+  wipe: () => { markUsed(); const who = {name:S.name, nickSet:S.nickSet, nickPasses:S.nickPasses, renamed:S.renamed}; const n = S.grantN, used = Object.fromEntries(Object.entries(S.claimed).filter(([k]) => /^[cm]_/.test(k))); S = fresh(); Object.assign(S, who); S.grantN = n; S.claimed = used; rollDay(); touched(); saveLocal(); closeSheet(); tab = 'home'; cipherOn = false; render(); flushCloud(true); },
+  copy: async () => {
+    const el = $('#invite');
+    try { await navigator.clipboard.writeText(el.textContent); toast('Приглашение скопировано'); }
+    catch { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Текст выделен, скопируйте его'); }
+  }
+};
+function upgrade(k){
+  const cost = 1000*Math.pow(2,S[k]);
+  if (S.coins < cost) return;
+  S.coins -= cost; S.spent += cost; note(k==='multi'?'Сильные лапки':'Большой чайник', -cost); S[k]++; touched(); openBoost(); render(); toast('Улучшено'); flushCloud(true);
+}
+document.addEventListener('click', e => {
+  if (e.target.id === 'veil') return ACT.close();
+  const b = e.target.closest('[data-act]');
+  if (b && !b.disabled) ACT[b.dataset.act]?.(b.dataset.id);
+});
+document.addEventListener('input', e => { if (e.target.id === 'find') paintAdmin(); });
+document.addEventListener('keydown', e => { if (e.key==='Enter' && e.target.id === 'nick') saveNick(); if (e.key==='Enter' && e.target.id === 'rename') saveRename(); });
+document.addEventListener('keydown', e => { if (e.key==='Escape' && !$('#veil').hidden) ACT.close(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { saveLocal(); flushCloud(true); } else { advance(); if (rollDay()) render(); } });
+addEventListener('pagehide', saveLocal);
+
+function runLoader(ready){
+  const box = $('#loader'), bar = $('#load i'), tips = ['Греем воду…','Моем мандарины…','Будим капибару…'];
+  $('#lart').innerHTML = capy(league(), S.spring, 'clip3');
+  const began = performance.now(), MIN = 2400;
+  let loaded = false;
+  Promise.race([ready, new Promise(r => setTimeout(r, 5000))]).catch(() => {}).then(() => loaded = true);
+  const step = setInterval(() => {
+    const part = Math.min(1, (performance.now()-began)/MIN), done = part >= 1 && loaded;
+    const pct = done ? 100 : Math.round(part*90);
+    bar.style.width = pct+'%'; $('#load').setAttribute('aria-valuenow', pct);
+    $('#ltip').textContent = tips[Math.min(2, Math.floor(part*3))];
+    if (!done) return;
+    clearInterval(step);
+    setTimeout(() => {
+      box.classList.add('done'); $('#app').inert = false; $('#veil').inert = false;
+      const h = $('.home'); if (h) { h.classList.remove('enter'); void h.offsetWidth; h.classList.add('enter'); }
+      setTimeout(() => { box.remove(); askName(); }, 500);
+    }, 300);
+  }, 100);
+}
+let ticks = 0;
+function start(){
+  rollDay(); render(); advance(); paint();
+  $('#app').inert = true; $('#veil').inert = true;
+  runLoader(Promise.all([initCloud(), document.fonts?.ready]));
+  setInterval(() => {
+    const before = league();
+    advance();
+    const newDay = rollDay();
+    if (newDay) { cipherOn = false; signal = ''; render(); }
+    if (league() > before) render();
+    paint();
+    if (++ticks % 3 === 0) { saveLocal(); flushCloud(false); }
+  }, 1000);
+}
+window.claude?.hot?.snapshot?.(() => ({state:S}));
+start();
+/* запуск внутри Telegram */
+try { const tw = window.Telegram?.WebApp; tw?.ready?.(); tw?.expand?.(); tw?.disableVerticalSwipes?.(); } catch {}
+syncPay().then(ok => { if (!ok) return; if (sheetKind === 'nick' && S.nickSet) closeSheet(); render(); });
+})();
+</script>
+
+<script>
+(() => {
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  if (standalone) return;
+  let seen = false; try { seen = localStorage.getItem('capy-pwa-hint') === '1'; } catch {}
+  if (seen) return;
+  const hide = () => { try { localStorage.setItem('capy-pwa-hint', '1'); } catch {} document.getElementById('pwa-hint')?.remove(); };
+  const show = (text, action) => {
+    if (document.getElementById('pwa-hint')) return;
+    const box = document.createElement('div'); box.id = 'pwa-hint';
+    const t = document.createElement('span'); t.textContent = text; box.appendChild(t);
+    if (action) { const b = document.createElement('button'); b.textContent = 'Установить'; b.onclick = () => { action(); hide(); }; box.appendChild(b); }
+    const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.onclick = hide; box.appendChild(x);
+    document.body.appendChild(box);
+  };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); show('Установить Capy Onsen на телефон?', () => e.prompt()); });
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent)) setTimeout(() => show('Чтобы установить: «Поделиться» → «На экран Домой»'), 4000);
+})();
+</script></body></html>
